@@ -10,11 +10,14 @@ Only items marked ✅ were actually run. Date: 2026-12-02.
 | Android build, Debug arm64-v8a (`nitro-ui android --build-only --abi arm64-v8a`, JDK 21, NDK per Gradle config) | ✅ BUILD SUCCESSFUL, APK produced |
 | Example app launches and renders on iOS 26+ simulator (iPhone 17, Release) | ✅ screenshot: docs/example-ios.png |
 | iOS flows on simulator (iPhone 17, iOS 26+, Release), driven by tapping the example app | ✅ see below |
-| Android device permission flows | ⏳ not run (needs a real device) |
+| Android emulator flows (API 34, google_apis arm64, Release), driven with `adb` | ✅ see below |
+| Android emulator flows (Android 17 / API 37.2, 16 KB pages, same APK) | ✅ see below |
+| Android emulator flows (Android 13 / API 33, same APK) | ✅ see below |
+| Android real-device flows | ⏳ not run (needs a real device) |
 | Packed-tarball install into fresh NitroUI app | ⏳ not run |
 | No React Native / Expo in runtime dependencies | ⏳ not yet verified on the packed artifact |
 
-Not covered by automation: real OS prompts, revocation in Settings, Android 14 partial photo grant, concurrency of native requests. See the device checklist in CONTRIBUTING.md.
+Not covered by automated tests: OS prompts, revocation, partial photo grants, native request queueing and Activity recreation (checked manually, see the tables below). See the device checklist in CONTRIBUTING.md.
 
 ## Environment notes
 - NitroUI needs Bun >= 1.3-ish (`Bun.JSONC`); built with Bun 1.4.5. Bun 1.2.5 fails in `nitro-ui prepare`.
@@ -34,3 +37,57 @@ Not covered by automation: real OS prompts, revocation in Settings, Android 14 p
 Note: before the reset, a fresh simulator already reported all four as `granted` (pre-granted simulator state, not a library fault).
 
 **Not yet exercised on iOS:** Location/Photos/Notifications "Don't Allow" paths, revocation in Settings while running, `openSettings`, missing `Info.plist` key (`E_MISSING_USAGE_DESCRIPTION`), real hardware, iOS 16 to 25 behaviour.
+
+## Android emulator results (2026-12-02, API 34, Release arm64, driven with `adb`)
+
+| Scenario | Observed |
+| --- | --- |
+| `checkMultiple` on fresh install | ✅ all `denied` |
+| Camera `request` -> Don't allow (first time) | ✅ `denied` |
+| Camera `request` -> Don't allow (second time) | ✅ `blocked` |
+| Camera `request` while blocked | ✅ `blocked`, no dialog |
+| First prompt dismissed with Back or tap outside | ⚠️ `blocked`, although the OS will prompt again (same rule as upstream, see README) |
+| `requestMultiple`: camera allow, location allow, microphone deny, photos "Select photos" (1) | ✅ one dialog at a time; `granted`, `granted`, `denied`, `limited` |
+| `checkMultiple` afterwards | ✅ same four statuses |
+| `checkNotifications` / `requestNotifications` -> Allow | ✅ `denied` then `granted` (`settings: {}`) |
+| `openSettings()` | ✅ App info screen opened |
+| `pm revoke` camera, relaunch, check | ✅ `denied` |
+| Two separate `request` calls while no dialog is up yet | ✅ dialogs shown one after the other, both promises resolved |
+| Activity recreated (font scale change) during a dialog, then answered | ❌ before fix: promise never resolved and all later requests hung. ✅ after fix: both resolve |
+
+The recreation bug: `NitroActivity` calls `super.onCreate(null)`, so the Activity Result registry was never restored. Fixed in `PermissionsHost.kt`.
+
+Two recreations during one dialog with a second request queued also resolved correctly. In some repetitions of that scripted run the second synthetic tap never reached the app (a logged run showed a single native `request()` call), so no second dialog appeared; this is a test-script limitation.
+
+**Not yet exercised on Android:** real hardware, API levels other than 33, 34 and 37.2 (including <33 notifications), "Don't keep activities", `openSettings('notifications' | 'alarms' | 'fullscreen')`, undeclared manifest permission.
+
+## Android 17 emulator results (2026-12-02, API 37.2, `google_apis_ps16k` arm64, same Release APK)
+
+| Scenario | Observed |
+| --- | --- |
+| Launch on a 16 KB page-size system; APK `zipalign -c -P 16` | ✅ launches; zip alignment passes |
+| Fresh `checkMultiple`; camera deny twice, then request again | ✅ all `denied`; `denied`, `blocked`, `blocked` with no dialog |
+| First prompt dismissed with Back | ⚠️ `blocked`, OS prompts again (as on API 34) |
+| Tap outside the dialog | Dialog stays open (it dismissed on API 34) |
+| `requestMultiple` with microphone denied and limited photos, then `checkMultiple` | ✅ `granted`, `denied`, `limited`, `granted` (camera, mic, photos, location) |
+| Notifications check / request / check | ✅ `denied` -> `granted` |
+| `openSettings()`; `pm revoke` camera | ✅ Settings opened; `denied` after revoke |
+| Two overlapping `request` calls | ✅ sequential dialogs, both resolved |
+| Font-scale recreation during a dialog | ✅ resolved; next request prompts |
+| Screen rotation during a dialog, then "Only this time" | ✅ `granted`; next request prompts |
+
+Not exercised: expiry of a one-time grant, Android 17 on real hardware.
+
+## Android 13 emulator results (2026-12-02, API 33, `google_apis` arm64, same Release APK)
+
+| Scenario | Observed |
+| --- | --- |
+| Fresh `checkMultiple`; camera deny twice, then request again | ✅ all `denied`; `denied`, `blocked`, `blocked` with no dialog |
+| First prompt dismissed with Back | ⚠️ `blocked`, OS prompts again |
+| `requestMultiple`, microphone denied, others allowed | ✅ `granted`, `denied`, `granted`, `granted` (no partial photo option on API 33) |
+| Notifications check / request / check | ✅ `denied` -> `granted` |
+| `openSettings()`; `pm revoke` camera | ✅ App info opened; `denied` after revoke |
+| Two overlapping `request` calls | ✅ sequential dialogs, both resolved |
+| Font-scale recreation during a dialog, then a second request | ✅ both resolved |
+
+Not exercised on API 33: rotation, "Only this time".

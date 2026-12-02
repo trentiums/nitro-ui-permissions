@@ -2,7 +2,7 @@
 
 Universal native permissions management for NitroUI. Lightweight, type-safe, and powered by Nitro. Inspired by [react-native-permissions](https://github.com/zoontek/react-native-permissions).
 
-> **Status: pre-release (0.1.0 in progress).** iOS and Android build; on-device behaviour is still being verified. See [TEST_REPORT.md](TEST_REPORT.md) for exactly what has and has not been tested.
+> **Status: pre-release (0.1.0 in progress).** Checked on an iOS simulator and an Android 14 emulator; not yet on real devices. See [TEST_REPORT.md](TEST_REPORT.md) for exactly what has and has not been tested.
 
 No React Native or Expo runtime. Requests happen only when you call `request*`; importing the package never prompts.
 
@@ -67,6 +67,7 @@ If a key is missing, `request` **rejects** with `E_MISSING_USAGE_DESCRIPTION` in
 - `rationale` is a function `() => Promise<boolean>`; the `{ title, message, ... }` object form needs `Alert`, which NitroUI lacks.
 - No `Platform`-split entry points: one import for both platforms.
 - Android `check()` cannot tell "never asked" from "denied permanently". Both are `denied`. `request()` returns `blocked` when the OS will no longer show the dialog (same heuristic as upstream).
+- Android: dismissing a first-time prompt (Back or tap outside) also returns `blocked`, even though a later `request()` shows the dialog again. The OS reports both cases identically. Do not treat `blocked` as permanent without allowing the user to retry.
 - iOS notification requests call `registerForRemoteNotifications()` when granted (as upstream).
 - Not yet: Windows (out of scope), contacts, background location, bluetooth, calendar, motion, speech, storage, phone/SMS, exact alarms, location accuracy, photo picker.
 

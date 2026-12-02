@@ -1,5 +1,6 @@
 package com.margelo.nitro.permissions
 
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.activity.ComponentActivity
@@ -13,8 +14,9 @@ import java.lang.ref.WeakReference
  * Owns the Activity Result launcher and serializes runtime-permission requests so two system
  * dialogs never overlap. All state is touched on the main thread only.
  *
- * The launcher is registered under a fixed key, so a result that arrives while the Activity is
- * being recreated is delivered to the new instance's callback.
+ * NitroActivity calls `super.onCreate(null)`, so AndroidX never restores the Activity Result
+ * registry after recreation and a pending result would be dropped. The registry state is therefore
+ * carried over in memory (the process and JS runtime survive recreation).
  */
 object PermissionsHost {
   private const val KEY = "nitro-ui-permissions"
@@ -29,21 +31,28 @@ object PermissionsHost {
   private var launcher: ActivityResultLauncher<Array<String>>? = null
   private val queue = ArrayDeque<Pending>()
   private var inFlight: Pending? = null
+  private var registryState: Bundle? = null
 
   val activity: ComponentActivity? get() = activityRef?.get()
 
   fun attach(activity: ComponentActivity) {
     activityRef = WeakReference(activity)
+    // Restore before register(), so the fixed key gets back the request code of the open dialog.
+    registryState?.let { activity.activityResultRegistry.onRestoreInstanceState(it) }
+    registryState = null
     // Must be called before the Activity is STARTED; NitroActivity runs initializers in onCreate.
     launcher = activity.activityResultRegistry.register(
       KEY, ActivityResultContracts.RequestMultiplePermissions()
     ) { result -> onResult(result) }
     activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
       override fun onDestroy(owner: LifecycleOwner) {
+        if (!activity.isFinishing && inFlight != null) {
+          registryState = Bundle().also { activity.activityResultRegistry.onSaveInstanceState(it) }
+        }
         launcher?.unregister()
         launcher = null
         if (activity.isFinishing) failAll("Activity finished while a permission request was pending")
-        // Otherwise the Activity is being recreated: keep inFlight, the new instance receives the result.
+        // Otherwise the Activity is being recreated: keep inFlight for the new instance.
       }
     })
     main.post { pump() }
