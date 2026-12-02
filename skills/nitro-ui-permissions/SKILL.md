@@ -9,12 +9,12 @@ Permissions for standalone NitroUI apps (`nitro-ui-core` 0.2.x). Not for React N
 
 ## Install
 
-The npm releases `0.0.x` are empty name placeholders. Unless `npm view nitro-ui-permissions version` shows 0.1.0 or later, install from GitHub:
-
 ```sh
-bun add github:trentiums/nitro-ui-permissions
+bun add nitro-ui-permissions
 bun run nitro-ui prepare
 ```
+
+Use 0.1.0 or later; the `0.0.x` releases are empty placeholders.
 
 Rebuild the native app afterwards.
 

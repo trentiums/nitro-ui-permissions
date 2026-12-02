@@ -8,7 +8,7 @@ Native iOS and Android permissions for [NitroUI](https://nitro-ui.com), with the
 
 *The [example app](example/) on an iOS simulator and an Android 17 emulator.*
 
-> **Status: early (0.1.0, not yet released to npm).** Tested on an iOS simulator and on Android 13, 14 and 17 emulators. NitroUI itself is brand new and built on an alpha of Nitro. [TEST_REPORT.md](TEST_REPORT.md) has the test results.
+> **Status: early (0.1.0).** Tested on an iOS simulator and on Android 13, 14 and 17 emulators. NitroUI itself is brand new and built on an alpha of Nitro. [TEST_REPORT.md](TEST_REPORT.md) has the test results.
 
 ## Features
 
@@ -26,10 +26,8 @@ NitroUI 0.2.x, iOS 16+, Android 8.0+ (API 26).
 
 ## Installation
 
-The npm package `nitro-ui-permissions` is currently only a name placeholder (`0.0.x`) with no code. Until `0.1.0` is on npm, install from GitHub:
-
 ```sh
-bun add github:trentiums/nitro-ui-permissions
+bun add nitro-ui-permissions
 bun run nitro-ui prepare
 ```
 

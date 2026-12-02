@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-02)
 - Camera, microphone, photos, foreground location, notifications on iOS and Android.
 - Android: pending requests survive Activity recreation.
 - Agent skill for apps using the library (`skills/`).
