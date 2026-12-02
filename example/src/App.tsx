@@ -1,127 +1,239 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Platform } from 'nitro-ui-core'
-import { ScrollView, ScrollViewContent, TapGestureRecognizer, Text, useColorScheme, View } from 'nitro-ui-renderer'
 import {
-  check,
-  checkMultiple,
-  checkNotifications,
-  openSettings,
-  PERMISSIONS,
-  request,
-  requestMultiple,
-  requestNotifications,
-  type Permission,
+  Image, ScrollView, ScrollViewContent, TapGestureRecognizer, Text, useColorScheme, useSafeAreaInsets, View,
+} from 'nitro-ui-renderer'
+import {
+  check, checkNotifications, openSettings, PERMISSIONS, request, requestMultiple, requestNotifications, RESULTS,
+  type Permission, type PermissionStatus,
 } from 'nitro-ui-permissions'
+import bell from './assets/icons/bell.svg'
+import camera from './assets/icons/camera.svg'
+import checkmark from './assets/icons/check.svg'
+import location from './assets/icons/location.svg'
+import microphone from './assets/icons/microphone.svg'
+import photos from './assets/icons/photos.svg'
 
-type Row = { label: string; permission: Permission }
+const ios = Platform.OS === 'ios'
 
-const rows: Row[] =
-  Platform.OS === 'ios'
-    ? [
-        { label: 'Camera', permission: PERMISSIONS.IOS.CAMERA },
-        { label: 'Microphone', permission: PERMISSIONS.IOS.MICROPHONE },
-        { label: 'Photo library', permission: PERMISSIONS.IOS.PHOTO_LIBRARY },
-        { label: 'Location (when in use)', permission: PERMISSIONS.IOS.LOCATION_WHEN_IN_USE },
-      ]
-    : [
-        { label: 'Camera', permission: PERMISSIONS.ANDROID.CAMERA },
-        { label: 'Microphone', permission: PERMISSIONS.ANDROID.RECORD_AUDIO },
-        { label: 'Photos (images)', permission: PERMISSIONS.ANDROID.READ_MEDIA_IMAGES },
-        { label: 'Location (fine)', permission: PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION },
-      ]
+type Item = { key: string; title: string; why: string; icon: typeof camera; permission?: Permission; constant: string }
 
-const statusColor: Record<string, number> = {
-  granted: 0x2e9e4fff,
-  limited: 0xc98a00ff,
-  denied: 0xc2410cff,
-  blocked: 0xb91c1cff,
-  unavailable: 0x6b7280ff,
+const items: Item[] = [
+  {
+    key: 'camera', title: 'Camera', why: 'Scan and take photos', icon: camera,
+    permission: ios ? PERMISSIONS.IOS.CAMERA : PERMISSIONS.ANDROID.CAMERA,
+    constant: ios ? 'PERMISSIONS.IOS.CAMERA' : 'PERMISSIONS.ANDROID.CAMERA',
+  },
+  {
+    key: 'microphone', title: 'Microphone', why: 'Record voice notes', icon: microphone,
+    permission: ios ? PERMISSIONS.IOS.MICROPHONE : PERMISSIONS.ANDROID.RECORD_AUDIO,
+    constant: ios ? 'PERMISSIONS.IOS.MICROPHONE' : 'PERMISSIONS.ANDROID.RECORD_AUDIO',
+  },
+  {
+    key: 'photos', title: 'Photos', why: 'Attach from your library', icon: photos,
+    permission: ios ? PERMISSIONS.IOS.PHOTO_LIBRARY : PERMISSIONS.ANDROID.READ_MEDIA_IMAGES,
+    constant: ios ? 'PERMISSIONS.IOS.PHOTO_LIBRARY' : 'PERMISSIONS.ANDROID.READ_MEDIA_IMAGES',
+  },
+  {
+    key: 'location', title: 'Location', why: 'Show what is nearby', icon: location,
+    permission: ios ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION,
+    constant: ios ? 'PERMISSIONS.IOS.LOCATION_WHEN_IN_USE' : 'PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION',
+  },
+  { key: 'notifications', title: 'Notifications', why: 'Alerts and reminders', icon: bell, constant: '' },
+]
+
+function palette(dark: boolean) {
+  const accent = ios ? (dark ? 0x0a84ffff : 0x0066ccff) : dark ? 0xa8c7faff : 0x0b57d0ff
+  return {
+    background: dark ? (ios ? 0x000000ff : 0x111318ff) : ios ? 0xf2f2f7ff : 0xf8f9ffff,
+    surface: dark ? (ios ? 0x1c1c1eff : 0x1d2024ff) : ios ? 0xffffffff : 0xeef0f8ff,
+    separator: dark ? 0x38383aff : ios ? 0xe3e3e8ff : 0xdcdfe8ff,
+    label: dark ? 0xffffffff : 0x14161aff,
+    secondary: dark ? 0xaeaeb6ff : 0x5c5e66ff,
+    accent,
+    onAccent: dark && !ios ? 0x062e6fff : 0xffffffff,
+    tint: dark ? 0x2b3a55ff : ios ? 0xe5effaff : 0xd3e3fdff,
+    status: {
+      granted: dark ? 0x5fd37fff : 0x146c2eff,
+      limited: dark ? 0xf2c04cff : 0x8a5a00ff,
+      denied: dark ? 0xaeaeb6ff : 0x5c5e66ff,
+      blocked: dark ? 0xff8a80ff : 0xb3261eff,
+      unavailable: dark ? 0xaeaeb6ff : 0x5c5e66ff,
+    } satisfies Record<PermissionStatus, number>,
+  }
 }
 
-function Button({ title, onPress }: { title: string; onPress: () => void }) {
-  const dark = useColorScheme() === 'dark'
-  const gestures = useMemo(() => {
+type Colors = ReturnType<typeof palette>
+
+function useTap(onPress: () => void) {
+  return useMemo(() => {
     const tap = new TapGestureRecognizer()
     tap.onTap = onPress
     return [tap]
   }, [onPress])
+}
+
+function Button({ title, onPress, colors, kind }: {
+  title: string; onPress: () => void; colors: Colors; kind: 'filled' | 'tonal' | 'plain'
+}) {
+  const gestures = useTap(onPress)
+  const filled = kind === 'filled'
+  const height = ios ? 44 : 48
   return (
     <View
       gestureRecognizers={gestures}
-      style={{ background: dark ? 0x3a3a3cff : 0xe5e5eaff, cornerRadius: 10 }}
-      layout={{ paddingVertical: 8, paddingHorizontal: 14, marginRight: 8 }}
+      style={{
+        background: filled ? colors.accent : kind === 'tonal' ? colors.tint : 0x00000000,
+        cornerRadius: filled && ios ? 14 : height / 2,
+      }}
+      layout={{ height, minWidth: 84, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' }}
     >
-      <Text color={dark ? 'white' : 'black'}>{title}</Text>
+      <Text fontSize={15} fontWeight="semibold" color={filled ? colors.onAccent : colors.accent}>{title}</Text>
+    </View>
+  )
+}
+
+function Row({ item, status, last, colors, onRequest, onSettings }: {
+  item: Item; status?: PermissionStatus; last: boolean; colors: Colors; onRequest: () => void; onSettings: () => void
+}) {
+  // Tapping the row body also requests: on Android a dismissed prompt reports `blocked` but can be shown again.
+  const gestures = useTap(onRequest)
+  const allowed = status === RESULTS.GRANTED
+  return (
+    <View layout={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingRight: 12 }}>
+      <View gestureRecognizers={gestures} layout={{ flex: 1, flexDirection: 'row', alignItems: 'center', paddingVertical: 12 }}>
+        <View
+          style={{ background: colors.tint, cornerRadius: ios ? 9 : 20 }}
+          layout={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', marginRight: 14 }}
+        >
+          <Image image={item.icon} style={{ tintColor: colors.accent }} layout={{ width: 22, height: 22 }} />
+        </View>
+        <View layout={{ flex: 1, gap: 2 }}>
+          <Text fontSize={ios ? 17 : 16} fontWeight="medium" color={colors.label}>{item.title}</Text>
+          <Text fontSize={13} color={status ? colors.status[status] : colors.secondary}>
+            {status && status !== RESULTS.DENIED ? status : item.why}
+          </Text>
+        </View>
+      </View>
+      {allowed ? (
+        <View layout={{ width: 84, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+          <Image image={checkmark} style={{ tintColor: colors.status.granted }} layout={{ width: 26, height: 26 }} />
+        </View>
+      ) : status === RESULTS.BLOCKED ? (
+        <Button title="Settings" kind="plain" colors={colors} onPress={onSettings} />
+      ) : status === RESULTS.LIMITED || status === RESULTS.UNAVAILABLE ? (
+        <View layout={{ width: 84 }} />
+      ) : (
+        <Button title="Allow" kind="tonal" colors={colors} onPress={onRequest} />
+      )}
+      {last ? null : (
+        <View
+          style={{ background: colors.separator }}
+          layout={{ position: 'absolute', left: 68, right: 0, bottom: 0, height: 0.7 }}
+        />
+      )}
     </View>
   )
 }
 
 export function App() {
-  const dark = useColorScheme() === 'dark'
-  const text = dark ? 'white' : 'black'
-  const [statuses, setStatuses] = useState<Record<string, string>>({})
-  const [log, setLog] = useState<string[]>([])
+  const colors = palette(useColorScheme() === 'dark')
+  const insets = useSafeAreaInsets()
+  const [statuses, setStatuses] = useState<Record<string, PermissionStatus>>({})
+  const [call, setCall] = useState({ code: 'check(permission)', result: 'Checking never shows a prompt.' })
 
-  const note = (line: string) => setLog((previous) => [line, ...previous].slice(0, 12))
-  const run = (label: string, action: () => Promise<unknown>) => () => {
-    action().then(
-      (result) => note(`${label} → ${JSON.stringify(result)}`),
-      (error) => note(`${label} ✗ ${String(error?.message ?? error)}`),
-    )
+  const set = (key: string, status: PermissionStatus) => setStatuses((previous) => ({ ...previous, [key]: status }))
+  const fail = (error: unknown) =>
+    setCall((previous) => ({ ...previous, result: String((error as Error)?.message ?? error) }))
+
+  const refresh = () => {
+    for (const item of items) {
+      const status = item.permission ? check(item.permission) : checkNotifications().then((n) => n.status)
+      // A request() result such as `blocked` stays visible: check() can only report `denied` for it on Android.
+      status.then((next) => setStatuses((previous) =>
+        previous[item.key] === RESULTS.BLOCKED && next === RESULTS.DENIED ? previous : { ...previous, [item.key]: next },
+      ), fail)
+    }
   }
-  const set = (key: string, status: string) => setStatuses((previous) => ({ ...previous, [key]: status }))
+
+  useEffect(refresh, [])
+
+  const requestOne = (item: Item) => {
+    const code = item.permission ? `request(\n  ${item.constant}\n)` : "requestNotifications(['alert', 'sound'])"
+    setCall({ code, result: 'Waiting for the system prompt' })
+    const status = item.permission
+      ? request(item.permission)
+      : requestNotifications(['alert', 'sound']).then((n) => n.status)
+    status.then((next) => {
+      set(item.key, next)
+      setCall({ code, result: `Result: '${next}'` })
+    }, fail)
+  }
+
+  const requestAll = () => {
+    const code = 'requestMultiple([...]) + requestNotifications()'
+    setCall({ code, result: 'Prompts appear one at a time' })
+    requestMultiple(items.flatMap((item) => (item.permission ? [item.permission] : [])))
+      .then(async (result) => {
+        for (const item of items) if (item.permission) set(item.key, result[item.permission]!)
+        set('notifications', (await requestNotifications(['alert', 'sound'])).status)
+        const values = Object.values(result)
+        setCall({ code, result: `${values.filter((v) => v === RESULTS.GRANTED).length} of ${values.length} permissions granted` })
+      })
+      .catch(fail)
+  }
+
+  const settings = () => {
+    setCall({ code: 'openSettings()', result: 'Tap Refresh when you come back' })
+    openSettings().catch(fail)
+  }
+
+  const allowed = items.filter((item) => {
+    const status = statuses[item.key]
+    return status === RESULTS.GRANTED || status === RESULTS.LIMITED
+  }).length
 
   return (
-    <ScrollView layout={{ flex: 1 }}>
-      <ScrollViewContent layout={{ padding: 20, paddingTop: 64 }}>
-        <Text fontSize={26} color={text}>nitro-ui-permissions</Text>
-        <Text color={0x888888ff} layout={{ marginBottom: 16 }}>Platform: {Platform.OS}</Text>
-
-        {rows.map(({ label, permission }) => (
-          <View key={permission} layout={{ marginBottom: 16 }}>
-            <Text color={text}>{label}</Text>
-            <Text color={statusColor[statuses[permission] ?? 'unavailable']}>
-              {statuses[permission] ?? 'not checked'}
-            </Text>
-            <View layout={{ flexDirection: 'row', marginTop: 6 }}>
-              <Button
-                title="Check"
-                onPress={run(`check ${label}`, async () => {
-                  const status = await check(permission)
-                  set(permission, status)
-                  return status
-                })}
-              />
-              <Button
-                title="Request"
-                onPress={run(`request ${label}`, async () => {
-                  const status = await request(permission)
-                  set(permission, status)
-                  return status
-                })}
-              />
+    <View style={{ background: colors.background }} layout={{ flex: 1 }}>
+      <ScrollView layout={{ flex: 1 }} contentInsetAdjustmentBehavior="never">
+        <ScrollViewContent
+          layout={{ paddingHorizontal: 16, paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }}
+        >
+          <View layout={{ flexDirection: 'row', alignItems: 'flex-end', marginBottom: 16, paddingLeft: 4 }}>
+            <View layout={{ flex: 1, gap: 4 }}>
+              <Text fontSize={ios ? 34 : 30} fontWeight={ios ? 'bold' : 'regular'} color={colors.label}>Permissions</Text>
+              <Text fontSize={15} color={colors.secondary}>{`${allowed} of ${items.length} allowed`}</Text>
             </View>
+            <Button title="Refresh" kind="plain" colors={colors} onPress={refresh} />
           </View>
-        ))}
 
-        <Text color={text}>Notifications</Text>
-        <View layout={{ flexDirection: 'row', marginVertical: 6 }}>
-          <Button title="Check" onPress={run('checkNotifications', checkNotifications)} />
-          <Button title="Request" onPress={run('requestNotifications', () => requestNotifications(['alert', 'badge', 'sound']))} />
-        </View>
+          <View style={{ background: colors.surface, cornerRadius: ios ? 14 : 24 }} layout={{ overflow: 'hidden' }}>
+            {items.map((item, index) => (
+              <Row
+                key={item.key}
+                item={item}
+                status={statuses[item.key]}
+                last={index === items.length - 1}
+                colors={colors}
+                onRequest={() => requestOne(item)}
+                onSettings={settings}
+              />
+            ))}
+          </View>
 
-        <Text color={text} layout={{ marginTop: 10 }}>All at once</Text>
-        <View layout={{ flexDirection: 'row', marginVertical: 6 }}>
-          <Button title="Check all" onPress={run('checkMultiple', () => checkMultiple(rows.map((r) => r.permission)))} />
-          <Button title="Request all" onPress={run('requestMultiple', () => requestMultiple(rows.map((r) => r.permission)))} />
-          <Button title="Settings" onPress={run('openSettings', () => openSettings())} />
-        </View>
+          <View layout={{ marginTop: 16 }}>
+            <Button title="Allow all" kind="filled" colors={colors} onPress={requestAll} />
+          </View>
 
-        <Text color={text} layout={{ marginTop: 18 }}>Log</Text>
-        {log.map((line, index) => (
-          <Text key={index} fontSize={12} color={0x888888ff}>{line}</Text>
-        ))}
-      </ScrollViewContent>
-    </ScrollView>
+          <View
+            style={{ background: colors.surface, cornerRadius: ios ? 14 : 20 }}
+            layout={{ marginTop: 16, padding: 16, gap: 6 }}
+          >
+            <Text fontSize={13} fontWeight="medium" color={colors.label}>{call.code}</Text>
+            <Text fontSize={13} color={colors.secondary}>{call.result}</Text>
+          </View>
+        </ScrollViewContent>
+      </ScrollView>
+    </View>
   )
 }

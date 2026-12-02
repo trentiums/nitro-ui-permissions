@@ -2,7 +2,7 @@
 
 | Feature | iOS | Android | Notes |
 | --- | --- | --- | --- |
-| check / request / checkMultiple / requestMultiple | ✅ build-verified | ✅ (see TEST_REPORT) | |
+| check / request / checkMultiple / requestMultiple | ✅ (simulator) | ✅ (see TEST_REPORT) | |
 | checkNotifications / requestNotifications | ✅ | ✅ | Android <13 reads app-level switch |
 | openSettings | ✅ | ✅ | |
 | Camera, Microphone, Photos, Location (when in use) | ✅ | ✅ | |

@@ -13,9 +13,11 @@ The upstream MIT notice is reproduced in `LICENSE` alongside this project's own.
 
 ## Reused / ported files
 
-| Upstream file | Ours | Nature |
+| Upstream | Ours | Nature |
 | --- | --- | --- |
-| `src/results.ts`, `src/types.ts`, `src/contract.ts` | `src/` | Copied, adapted |
-| `src/permissions.android.ts`, `src/permissions.ios.ts` | `src/permissions*.ts` | Copied (v0.1.0 subset) |
-| `android/.../RNPermissionsModuleImpl.kt` | `android/.../PermissionsImpl.kt` | Ported (React bridge removed) |
-| `ios/Camera`, `Microphone`, `PhotoLibrary`, `LocationWhenInUse`, `Notifications` handlers | `ios/Handlers/*.swift` | Ported Obj-C to Swift |
+| `src/results.ts`, `src/types.ts` | `src/results.ts`, `src/types.ts` | Copied, adapted |
+| `src/permissions.android.ts`, `src/permissions.ios.ts` | `src/permissions.android.ts`, `src/permissions.ios.ts` | Copied (iOS: 0.1.0 subset) |
+| Public JS API | `src/index.ts` | Same signatures, rewritten over Nitro |
+| `RNPermissionsModuleImpl.kt` | `android/.../HybridPermissionsNative.kt` | Ported (React bridge removed) |
+| `RNPermissions.mm`, `RNPermissionHandler` contract | `ios/HybridPermissionsNative.swift`, `ios/PermissionHandler.swift` | Ported Obj-C to Swift |
+| Camera, Microphone, PhotoLibrary, LocationWhenInUse, Notifications handlers | `ios/Handlers/*.swift` | Ported Obj-C to Swift |

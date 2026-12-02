@@ -8,14 +8,14 @@ Only items marked ✅ were actually run. Date: 2026-12-02.
 | Unit tests (`bun test`, mocked native, 11 tests) | ✅ 11 pass |
 | iOS build, Debug simulator (Xcode 27.2, via `nitro-ui ios --build-only`) | ✅ BUILD SUCCEEDED |
 | Android build, Debug arm64-v8a (`nitro-ui android --build-only --abi arm64-v8a`, JDK 21, NDK per Gradle config) | ✅ BUILD SUCCESSFUL, APK produced |
-| Example app launches and renders on iOS 26+ simulator (iPhone 17, Release) | ✅ screenshot: docs/example-ios.png |
+| Example app launches and renders on iOS 26+ simulator (iPhone 17, Release) | ✅ |
 | iOS flows on simulator (iPhone 17, iOS 26+, Release), driven by tapping the example app | ✅ see below |
 | Android emulator flows (API 34, google_apis arm64, Release), driven with `adb` | ✅ see below |
 | Android emulator flows (Android 17 / API 37.2, 16 KB pages, same APK) | ✅ see below |
 | Android emulator flows (Android 13 / API 33, same APK) | ✅ see below |
 | Android real-device flows | ⏳ not run (needs a real device) |
-| Packed-tarball install into fresh NitroUI app | ⏳ not run |
-| No React Native / Expo in runtime dependencies | ⏳ not yet verified on the packed artifact |
+| Packed tarball (0.1.0) into a fresh `create-nitro-ui@0.2.1` app | ✅ installs, `nitro-ui prepare` passes, Release builds for iOS simulator and Android arm64; iOS app ran and `check(CAMERA)` returned `denied`. Android fresh app built, not launched |
+| No React Native / Expo in dependencies | ✅ none in the fresh app's `bun.lock` after installing the tarball |
 
 Not covered by automated tests: OS prompts, revocation, partial photo grants, native request queueing and Activity recreation (checked manually, see the tables below). See the device checklist in CONTRIBUTING.md.
 
@@ -91,3 +91,14 @@ Not exercised: expiry of a one-time grant, Android 17 on real hardware.
 | Font-scale recreation during a dialog, then a second request | ✅ both resolved |
 
 Not exercised on API 33: rotation, "Only this time".
+
+## Redesigned example app (2026-12-02, Release)
+
+| Scenario | Observed |
+| --- | --- |
+| iOS simulator: camera allow, microphone deny, location, notifications from row buttons | ✅ `granted`, `blocked`, `granted`, `granted` (docs/demo-ios.gif) |
+| Android 17 emulator: camera, microphone deny, photos, location, notifications | ✅ `granted`, `denied`, `granted`, `granted`, `granted` (docs/demo-android.gif) |
+| Android 17 emulator, dark mode, "Allow all" | ✅ prompts one at a time, 5 of 5 allowed |
+| iOS simulator, dark mode | ✅ renders (visual check) |
+
+Not checked on the redesigned UI: "Allow all" on iOS, large font sizes, screen readers, tablets.

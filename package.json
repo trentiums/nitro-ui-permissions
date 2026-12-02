@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-permissions",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Universal native permissions management for NitroUI. Lightweight, type-safe, and powered by Nitro. Inspired by react-native-permissions.",
   "license": "MIT",
   "type": "module",
@@ -25,14 +25,15 @@
     "src",
     "android",
     "ios",
-    "cpp",
     "nitrogen",
+    "skills",
     "Package.swift",
     "nitro.json",
     "README.md",
     "LICENSE",
     "UPSTREAM.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "COMPATIBILITY.md"
   ],
   "scripts": {
     "specs": "bun run --bun nitrogen",
@@ -56,5 +57,21 @@
   },
   "workspaces": [
     "example"
-  ]
+  ],
+  "keywords": [
+    "nitro-ui",
+    "nitroui",
+    "nitro",
+    "permissions",
+    "ios",
+    "android",
+    "camera",
+    "microphone",
+    "location",
+    "notifications"
+  ],
+  "homepage": "https://github.com/trentiums/nitro-ui-permissions#readme",
+  "bugs": {
+    "url": "https://github.com/trentiums/nitro-ui-permissions/issues"
+  }
 }

@@ -1,88 +1,174 @@
 # nitro-ui-permissions
 
-Universal native permissions management for NitroUI. Lightweight, type-safe, and powered by Nitro. Inspired by [react-native-permissions](https://github.com/zoontek/react-native-permissions).
+Native iOS and Android permissions for [NitroUI](https://nitro-ui.com), with the API of [react-native-permissions](https://github.com/zoontek/react-native-permissions). No React Native or Expo runtime.
 
-> **Status: pre-release (0.1.0 in progress).** Checked on an iOS simulator and an Android 14 emulator; not yet on real devices. See [TEST_REPORT.md](TEST_REPORT.md) for exactly what has and has not been tested.
+| iOS | Android |
+| :---: | :---: |
+| <img src="https://raw.githubusercontent.com/trentiums/nitro-ui-permissions/main/docs/demo-ios.gif" width="280" alt="Example app requesting permissions on an iOS simulator"> | <img src="https://raw.githubusercontent.com/trentiums/nitro-ui-permissions/main/docs/demo-android.gif" width="280" alt="Example app requesting permissions on an Android emulator"> |
 
-No React Native or Expo runtime. Requests happen only when you call `request*`; importing the package never prompts.
+*The [example app](example/) on an iOS simulator and an Android 17 emulator.*
 
-## Install
+> **Status: early (0.1.0, not yet released to npm).** Tested on an iOS simulator and on Android 13, 14 and 17 emulators, **not yet on real devices**. NitroUI itself is brand new and built on an alpha of Nitro. [TEST_REPORT.md](TEST_REPORT.md) lists what was and was not tested.
+
+## Features
+
+- Camera, microphone, photos, foreground location and notifications
+- `check` never prompts, and importing the package never prompts
+- Requests are serialized, so system dialogs do not overlap
+- Partial photo access reported as `limited`
+- Android requests survive Activity recreation (rotation, font size changes)
+- A missing iOS usage description rejects the promise instead of crashing the app
+- Typed, and ships an [agent skill](#for-ai-coding-agents)
+
+## Requirements
+
+NitroUI 0.2.x, iOS 16+, Android 8.0+ (API 26).
+
+## Installation
+
+The npm package `nitro-ui-permissions` is currently only a name placeholder (`0.0.x`) with no code. Until `0.1.0` is on npm, install from GitHub:
 
 ```sh
-bun add nitro-ui-permissions
+bun add github:trentiums/nitro-ui-permissions
 bun run nitro-ui prepare
 ```
 
-Requires NitroUI `0.2.x` (Nitro v1), iOS 16+, Android API 26+.
+Then add the configuration below and rebuild the native app.
+
+## Configuration
+
+The library never edits your app's configuration. Add only what you request.
+
+**iOS**, in `ios/<App>/Info.plist`:
+
+```xml
+<key>NSCameraUsageDescription</key>
+<string>Why you need the camera</string>
+<key>NSMicrophoneUsageDescription</key>
+<string>Why you need the microphone</string>
+<key>NSPhotoLibraryUsageDescription</key>
+<string>Why you need photos</string>
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>Why you need location</string>
+```
+
+Notifications need no `Info.plist` key.
+
+**Android**, in `android/app/src/main/AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.CAMERA" />
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+<uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" /> <!-- Android 14 partial access -->
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+```
+
+An undeclared permission is denied by Android without a prompt.
 
 ## Usage
 
 ```ts
-import { check, request, PERMISSIONS, RESULTS } from 'nitro-ui-permissions'
+import { Platform } from 'nitro-ui-core'
+import { check, request, openSettings, PERMISSIONS, RESULTS } from 'nitro-ui-permissions'
 
-const status = await request(PERMISSIONS.IOS.CAMERA)
-if (status === RESULTS.GRANTED) {
-  // Camera access granted
+const camera = Platform.OS === 'ios' ? PERMISSIONS.IOS.CAMERA : PERMISSIONS.ANDROID.CAMERA
+
+async function ensureCamera() {
+  if ((await check(camera)) === RESULTS.GRANTED) return true
+
+  const status = await request(camera)
+  if (status === RESULTS.BLOCKED) {
+    // Explain why in your own UI, then offer a button that calls openSettings().
+  }
+  return status === RESULTS.GRANTED
 }
+```
+
+Several at once, and notifications:
+
+```ts
+import { requestMultiple, requestNotifications, PERMISSIONS } from 'nitro-ui-permissions'
+
+const results = await requestMultiple([PERMISSIONS.IOS.CAMERA, PERMISSIONS.IOS.MICROPHONE])
+results[PERMISSIONS.IOS.CAMERA] // 'granted' | 'blocked' | ...
+
+const { status, settings } = await requestNotifications(['alert', 'badge', 'sound'])
 ```
 
 ## API
 
-| Function | Notes |
-| --- | --- |
-| `check(permission)` | Never prompts. |
-| `request(permission, rationale?)` | Prompts only if the OS can still show a dialog. |
-| `checkMultiple(permissions)` / `requestMultiple(permissions)` | Duplicates removed; requests are serialized. |
-| `checkNotifications()` / `requestNotifications(options?, rationale?)` | `{ status, settings }`. |
-| `openSettings(type?)` | `'application'` (default), `'notifications'`, plus Android `'alarms'`, `'fullscreen'`. |
-| `checkLocationAccuracy`, `requestLocationAccuracy`, `openPhotoPicker` | **Reject** with "not supported in this release". |
-| `PERMISSIONS`, `RESULTS` | Same shape as upstream. |
-
-Statuses: `unavailable`, `denied`, `blocked`, `granted`, `limited`.
-
-### Supported in 0.1.0
-
-| Capability | iOS | Android |
+| Function | Returns | Notes |
 | --- | --- | --- |
-| Camera | `PERMISSIONS.IOS.CAMERA` | `PERMISSIONS.ANDROID.CAMERA` |
-| Microphone | `PERMISSIONS.IOS.MICROPHONE` | `PERMISSIONS.ANDROID.RECORD_AUDIO` |
-| Photos | `PERMISSIONS.IOS.PHOTO_LIBRARY` (`limited` supported) | `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO` (API 33+; `limited` on API 34+) |
-| Foreground location | `PERMISSIONS.IOS.LOCATION_WHEN_IN_USE` | `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` |
-| Notifications | `requestNotifications()` | `requestNotifications()` (API 33+ prompts; older reads the app switch) |
+| `check(permission)` | `PermissionStatus` | Never prompts |
+| `request(permission, rationale?)` | `PermissionStatus` | Prompts only if the OS can still show a dialog |
+| `checkMultiple(permissions)` | `Record<permission, status>` | Never prompts |
+| `requestMultiple(permissions)` | `Record<permission, status>` | Duplicates removed |
+| `checkNotifications()` | `{ status, settings }` | `settings` is `{}` on Android |
+| `requestNotifications(options?, rationale?)` | `{ status, settings }` | Prompts on iOS and Android 13+ |
+| `openSettings(type?)` | `void` | `'application'` (default) or `'notifications'`; Android also `'alarms'`, `'fullscreen'` |
+| `checkLocationAccuracy`, `requestLocationAccuracy`, `openPhotoPicker` | rejects | Not implemented yet |
 
-Every other upstream permission is tracked in [COMPATIBILITY.md](COMPATIBILITY.md). On Android any manifest permission string works with `check`/`request`; on iOS only the four above have handlers, others resolve `unavailable`.
+### Statuses
 
-## Configuration (you must add these)
+| `RESULTS` | Meaning |
+| --- | --- |
+| `GRANTED` | Allowed |
+| `LIMITED` | Partially allowed (selected photos) |
+| `DENIED` | Not granted; you can still call `request` |
+| `BLOCKED` | The OS will not prompt again; only Settings can change it (see the Android caveat below) |
+| `UNAVAILABLE` | Not supported on this device, OS version or release of this library, or restricted |
 
-The library never edits your app's configuration.
+## Supported permissions
 
-**iOS `Info.plist`** (only for what you request):
-`NSCameraUsageDescription`, `NSMicrophoneUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSLocationWhenInUseUsageDescription`.
-If a key is missing, `request` **rejects** with `E_MISSING_USAGE_DESCRIPTION` instead of letting iOS terminate the app.
+| Capability | iOS (`PERMISSIONS.IOS`) | Android (`PERMISSIONS.ANDROID`) |
+| --- | --- | --- |
+| Camera | `CAMERA` | `CAMERA` |
+| Microphone | `MICROPHONE` | `RECORD_AUDIO` |
+| Photos | `PHOTO_LIBRARY` | `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO` (API 33+) |
+| Foreground location | `LOCATION_WHEN_IN_USE` | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` |
+| Notifications | `requestNotifications()` | `requestNotifications()` |
 
-**Android `AndroidManifest.xml`**: declare each permission you request, e.g. `CAMERA`, `RECORD_AUDIO`, `ACCESS_FINE_LOCATION`, `READ_MEDIA_IMAGES`, `POST_NOTIFICATIONS`. An undeclared permission is denied by the OS without a prompt.
+On iOS only these have native handlers. On Android, other `android.*` permission strings go through the same runtime-permission code but are not tested. Progress on the rest is in [COMPATIBILITY.md](COMPATIBILITY.md).
 
-## Differences from react-native-permissions
+## Android behaviour to know about
 
-- `rationale` is a function `() => Promise<boolean>`; the `{ title, message, ... }` object form needs `Alert`, which NitroUI lacks.
-- No `Platform`-split entry points: one import for both platforms.
-- Android `check()` cannot tell "never asked" from "denied permanently". Both are `denied`. `request()` returns `blocked` when the OS will no longer show the dialog (same heuristic as upstream).
-- Android: dismissing a first-time prompt (Back or tap outside) also returns `blocked`, even though a later `request()` shows the dialog again. The OS reports both cases identically. Do not treat `blocked` as permanent without allowing the user to retry.
-- iOS notification requests call `registerForRemoteNotifications()` when granted (as upstream).
-- Not yet: Windows (out of scope), contacts, background location, bluetooth, calendar, motion, speech, storage, phone/SMS, exact alarms, location accuracy, photo picker.
+- `check()` cannot tell "never asked" from "permanently denied": both are `denied`. Only `request()` reports `blocked`.
+- Dismissing a first-time prompt (Back, or tapping outside) also returns `blocked`, although a later `request()` shows the dialog again. The OS reports both cases the same way, and react-native-permissions behaves likewise. Do not treat `blocked` as permanent without letting the user retry.
+- Below Android 13 there is no photo permission under these names (`unavailable`) and no notification prompt.
 
 ## Migrating from react-native-permissions
 
-Change the import to `nitro-ui-permissions`; call sites for the supported functions are unchanged. Replace object-form rationales with a function that shows your own UI. Remove any Expo config plugin / `react-native-permissions` Podfile `setup_permissions` entries: handlers are always compiled for the four iOS permissions above.
+1. Import from `nitro-ui-permissions`. Supported calls keep their signatures.
+2. Replace object rationales (`{ title, message }`) with a function `() => Promise<boolean>` that shows your own UI.
+3. Remove `setup_permissions` Podfile entries and Expo config plugins.
+4. Check [Supported permissions](#supported-permissions): contacts, background location, Bluetooth, calendar and others are not ported yet.
+
+## For AI coding agents
+
+[`skills/nitro-ui-permissions/SKILL.md`](skills/nitro-ui-permissions/SKILL.md) teaches an agent how to install, configure and call this library correctly. Copy it into your app:
+
+```sh
+mkdir -p .agents/skills
+cp -R node_modules/nitro-ui-permissions/skills/nitro-ui-permissions .agents/skills/
+```
+
+Use `.claude/skills/` instead for Claude Code.
 
 ## Example app
 
-`example/` is a standalone NitroUI app that checks and requests every implemented permission.
-
 ```sh
-cd example && bun install && bun run ios   # or: bun run android
+git clone https://github.com/trentiums/nitro-ui-permissions
+cd nitro-ui-permissions && bun install
+cd example && bun run ios      # or: bun run android
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Reports from real devices are especially useful.
 
 ## License
 
-MIT. Portions derived from react-native-permissions (MIT, © 2019 Mathieu Acthernoene); see [UPSTREAM.md](UPSTREAM.md).
+[MIT](LICENSE). Portions ported from react-native-permissions (MIT, © 2019 Mathieu Acthernoene); see [UPSTREAM.md](UPSTREAM.md).

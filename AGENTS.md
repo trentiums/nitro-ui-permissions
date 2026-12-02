@@ -6,3 +6,4 @@
 - Native module name must not start with `NitroUI` (reserved by the NitroUI CLI).
 - Never request on import. Never return `granted` without a native check. Do not list unimplemented features as supported.
 - Document every ported file in `UPSTREAM.md`.
+- `skills/nitro-ui-permissions/SKILL.md` is for consumers of the library; update it with any public API or configuration change.

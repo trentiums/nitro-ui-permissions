@@ -5,12 +5,16 @@
 - Android: `NitroActivity` extends `AppCompatActivity`. A module registers a `NitroActivityInitializer` via `nitroUI.android.activityInitializer` in package.json; `onCreate(activity)` runs for every Activity before STARTED, which is the correct moment for `registerForActivityResult`.
 - iOS: upstream handlers are Obj-C; NitroUI modules are SwiftPM, so handlers are ported to Swift.
 - Competitors: no Nitro/NitroUI permissions library found on GitHub or npm search (2026-12-02).
-- Toolchain: Xcode 27.2, Bun 1.2.5, JDK 21, NDK 27.1/28.2, CMake 3.22.1, Android platform 36. NitroUI docs ask for NDK 29.0.14206865 and JDK 17: **to be verified** in the build.
+- Toolchain: Xcode 27.2, Bun 1.4.5 (1.2.5 is too old), JDK 21, NDK 27.1/28.2, CMake 3.22.1, Android platform 36.
 
 ## Milestones
 1. [x] Research, name reservation, repo
-2. [ ] Scaffold package + nitrogen bindings
-3. [ ] Camera PoC on iOS and Android
-4. [ ] Microphone, photos, foreground location, notifications
-5. [ ] Example app
-6. [ ] Tests, docs, CI, packed-artifact install test
+2. [x] Scaffold package + nitrogen bindings
+3. [x] Camera on iOS and Android
+4. [x] Microphone, photos, foreground location, notifications
+5. [x] Example app
+6. [x] Docs, agent skill, public repository
+7. [ ] Real-device testing (iOS and Android)
+8. [ ] Publish 0.1.0 to npm (needs maintainer approval)
+
+Later releases: see COMPATIBILITY.md.
