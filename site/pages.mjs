@@ -36,7 +36,7 @@ ${code('Terminal', 'bun add nitro-ui-permissions\nbun run nitro-ui prepare')}
 <li>Android requests survive Activity recreation (rotation, font size changes).</li>
 <li>A missing iOS usage description rejects the promise instead of crashing the app.</li>
 </ul>
-<p class="note">This is an early release (0.2.0) for NitroUI 0.2.x, which is built on an alpha of Nitro. <a href="platforms.html#tested">See what has been tested</a>.</p>` },
+<p class="note">This is an early release (0.2.1) for NitroUI 0.2.x, which is built on an alpha of Nitro. <a href="platforms.html#tested">See what has been tested</a>.</p>` },
 
   { slug: 'start', group: 'Begin', nav: 'Getting started', title: 'Getting started',
     lead: 'From an empty NitroUI app to a working camera prompt.',

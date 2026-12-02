@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 (2026-12-02)
+- Documentation site: https://trentiums.github.io/nitro-ui-permissions/ (linked from the README and package homepage).
+- README and agent skill record the physical iPhone results. No code changes.
+
 ## 0.2.0 (2026-12-02)
 - iOS: tracking, Bluetooth, calendars, contacts, Face ID, background location, media library, motion, add-only photos, reminders, Siri, speech recognition, StoreKit.
 - Location accuracy, photo and contact pickers, `canScheduleExactAlarms`, `canUseFullScreenIntent`.

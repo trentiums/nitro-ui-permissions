@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-permissions",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Universal native permissions management for NitroUI. Lightweight, type-safe, and powered by Nitro. Inspired by react-native-permissions.",
   "license": "MIT",
   "type": "module",

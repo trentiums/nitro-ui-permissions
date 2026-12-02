@@ -10,7 +10,7 @@ Native iOS and Android permissions for [NitroUI](https://nitro-ui.com), with the
 
 *The [example app](example/) on an iOS simulator and an Android 17 emulator.*
 
-> **Status: early (0.2.0).** Tested on an iOS simulator, an iPhone and Android 13, 14 and 17 emulators. NitroUI itself is brand new and built on an alpha of Nitro. [TEST_REPORT.md](TEST_REPORT.md) has the test results.
+> **Status: early (0.2.1).** Tested on an iOS simulator, an iPhone and Android 13, 14 and 17 emulators. NitroUI itself is brand new and built on an alpha of Nitro. [TEST_REPORT.md](TEST_REPORT.md) has the test results.
 
 ## Features
 
