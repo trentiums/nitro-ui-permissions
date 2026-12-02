@@ -102,3 +102,7 @@ Not exercised on API 33: rotation, "Only this time".
 | iOS simulator, dark mode | ✅ renders (visual check) |
 
 Not checked on the redesigned UI: "Allow all" on iOS, large font sizes, screen readers, tablets.
+
+## CI
+
+GitHub Actions runs typecheck, unit tests and an Android debug build. iOS is **not** built in CI: the project needs Xcode 27 and the `macos-26` runner offered at most 26.6. iOS builds are verified locally only.
