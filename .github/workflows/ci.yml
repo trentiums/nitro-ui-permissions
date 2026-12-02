@@ -11,9 +11,14 @@ jobs:
       - run: bun run typecheck
       - run: bun test
   ios:
-    runs-on: macos-latest
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
+      - name: Select newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          xcodebuild -version
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: latest }
       - run: bun install
