@@ -1,0 +1,22 @@
+{
+  "permissions": [
+    "AppTrackingTransparency",
+    "Bluetooth",
+    "Calendars",
+    "CalendarsWriteOnly",
+    "Camera",
+    "Contacts",
+    "FaceID",
+    "LocationAccuracy",
+    "LocationAlways",
+    "LocationWhenInUse",
+    "MediaLibrary",
+    "Microphone",
+    "Motion",
+    "PhotoLibrary",
+    "PhotoLibraryAddOnly",
+    "Reminders",
+    "SpeechRecognition",
+    "StoreKit"
+  ]
+}

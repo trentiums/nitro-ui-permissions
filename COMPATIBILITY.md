@@ -7,10 +7,13 @@
 | check / request / checkMultiple / requestMultiple | Run | Run |
 | checkNotifications / requestNotifications / openSettings | Run | Run |
 | Camera, microphone, photos (incl. limited), foreground location | Run | Run |
-| Tracking, Bluetooth, calendars (full, write-only), contacts, Face ID, background location, media library, motion, add-only photos, reminders, Siri, speech, StoreKit | Built (opt-in) | n/a or generic path, not run |
-| Other Android constants (background location, contacts, calendar, Bluetooth, phone, SMS, sensors...) | n/a | Built, not run |
-| Location accuracy, photo picker, contact picker | Built (opt-in) | rejects |
-| canScheduleExactAlarms / canUseFullScreenIntent | rejects | Built |
+| Calendars (full, write-only), contacts, location always, media library, add-only photos, reminders, speech, tracking | Run (opt-in) | n/a |
+| Bluetooth, Face ID, motion, Siri, StoreKit | Built (opt-in); prompts not run | n/a |
+| Background location, contacts, calendar, Bluetooth connect, activity recognition, phone state, send SMS, body sensors, nearby Wi-Fi | n/a | Run (API 37) |
+| Other Android constants | n/a | Built, not run |
+| Location accuracy, contact picker | Run (opt-in) | rejects |
+| Limited photo picker | Built; only the not-limited rejection was run | rejects |
+| canScheduleExactAlarms / canUseFullScreenIntent | rejects | Run (API 37) |
 | Object-form rationale, Windows, React Native / Expo | not supported | not supported |
 
 Supported OS: iOS 16+, Android API 26+. OS-version-gated permissions return `unavailable` where missing.

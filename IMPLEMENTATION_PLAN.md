@@ -16,6 +16,7 @@
 6. [x] Docs, agent skill, public repository
 7. [x] Publish 0.1.0 to npm
 8. [x] 0.2.0: port the remaining permissions and APIs (build-tested)
-9. [ ] Run the 0.2.0 permissions, then publish
+9. [x] Run the 0.2.0 permissions on simulator and emulator
+10. [ ] Packed 0.2.0 tarball test in a fresh app, then publish
 
 Later releases: see COMPATIBILITY.md.

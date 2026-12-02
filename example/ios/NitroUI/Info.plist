@@ -42,5 +42,34 @@
 	<string>Demo: check and request photo access.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Demo: check and request location access.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Demo: check and request access.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Demo: check and request access.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>Demo: check and request access.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Demo: check and request access.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Demo: check and request access.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Demo: check and request access.</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Demo: check and request access.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Demo: check and request access.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Demo: check and request access.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Demo: check and request access.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Demo: check and request access.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Demo: check and request access.</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>demo</key>
+		<string>Demo: request full accuracy once.</string>
+	</dict>
 </dict>
 </plist>

@@ -114,5 +114,34 @@ GitHub Actions runs typecheck, unit tests and an Android debug build. iOS is **n
 | iOS simulator build with all 20 handler names enabled | succeeded |
 | iOS opt-in: custom list compiles only those flags; no file compiles the four defaults | verified from build logs |
 | Android arm64 debug build | succeeded |
-| Running any permission or function added in 0.2.0 | not done |
+| Permissions and functions added in 0.2.0, iOS simulator and Android 17 emulator | run, see below |
+| Example app (Release, all handlers) installed and launched on a physical iPhone 16 Pro | launched; no permission flows verified there |
 | Packed 0.2.0 tarball in a fresh app (including the setup command) | not done |
+
+### iOS simulator (iPhone 17, Release, manual taps)
+
+| Scenario | Observed |
+| --- | --- |
+| Contacts: Select Contacts, one contact | `limited` |
+| Calendars write-only, then full; reminders | `granted` each |
+| Location always, answering "Allow While Using App" to the first prompt | `granted` (iOS provisional "always") |
+| Add-only photos, media library, speech recognition, tracking | `granted` each |
+| Motion, Face ID (no biometrics enrolled), Bluetooth, StoreKit | `unavailable` |
+| `checkLocationAccuracy` / `requestLocationAccuracy` with location granted | `full` / `full` |
+| `checkLocationAccuracy` before any location request | rejects `cannot_check_location_accuracy` |
+| `openPhotoPicker` when photos is not limited | rejects `cannot_open_limited_picker` |
+| `openContactPicker` with limited contacts, then confirm | picker opens (blank for a few seconds first), resolves on dismiss |
+
+Not run: denial paths for these, Siri (needs the entitlement), motion, Face ID, Bluetooth and StoreKit prompts, the limited photo picker itself, reduced-accuracy upgrade.
+
+### Android 17 emulator (API 37, Release, driven with `adb`)
+
+| Scenario | Observed |
+| --- | --- |
+| Contacts, calendar, Bluetooth connect, activity recognition, phone state, send SMS | dialog, then `granted` |
+| Nearby Wi-Fi devices after Bluetooth connect | `granted`, no dialog (same group) |
+| Body sensors | `blocked`, no dialog (likely replaced by health permissions on this OS) |
+| Background location: back out, then "Allow all the time" | `denied`, then `granted` |
+| `canScheduleExactAlarms` / `canUseFullScreenIntent` | `false` / `true` |
+
+Not run: denial paths for these, and these permissions on API 33 and 34.

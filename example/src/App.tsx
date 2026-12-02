@@ -4,9 +4,13 @@ import {
   Image, ScrollView, ScrollViewContent, TapGestureRecognizer, Text, useColorScheme, useSafeAreaInsets, View,
 } from 'nitro-ui-renderer'
 import {
-  check, checkNotifications, openSettings, PERMISSIONS, request, requestMultiple, requestNotifications, RESULTS,
+  canScheduleExactAlarms, canUseFullScreenIntent, check, checkLocationAccuracy, checkNotifications, openContactPicker,
+  openPhotoPicker, openSettings, requestLocationAccuracy, PERMISSIONS, request, requestMultiple, requestNotifications, RESULTS,
   type Permission, type PermissionStatus,
 } from 'nitro-ui-permissions'
+import person from './assets/icons/person.svg'
+import calendar from './assets/icons/calendar.svg'
+import shield from './assets/icons/shield.svg'
 import bell from './assets/icons/bell.svg'
 import camera from './assets/icons/camera.svg'
 import checkmark from './assets/icons/check.svg'
@@ -16,7 +20,7 @@ import photos from './assets/icons/photos.svg'
 
 const ios = Platform.OS === 'ios'
 
-type Item = { key: string; title: string; why: string; icon: typeof camera; permission?: Permission; constant: string }
+type Item = { key: string; title: string; why: string; icon: typeof camera; permission?: Permission; constant: string; run?: () => Promise<unknown> }
 
 const items: Item[] = [
   {
@@ -41,6 +45,48 @@ const items: Item[] = [
   },
   { key: 'notifications', title: 'Notifications', why: 'Alerts and reminders', icon: bell, constant: '' },
 ]
+
+// Everything beyond the five core permissions. iOS rows need `bun run permissions:all` (see README).
+function more(names: string[], icon: typeof camera): Item[] {
+  const table = (ios ? PERMISSIONS.IOS : PERMISSIONS.ANDROID) as Record<string, Permission>
+  return names.map((name) => {
+    const words = name.toLowerCase().replace(/_/g, ' ')
+    return {
+      key: name, title: (words[0]!.toUpperCase() + words.slice(1)).replace('Face id', 'Face ID').replace('Storekit', 'StoreKit'), why: 'Not requested yet', icon,
+      permission: table[name]!, constant: `PERMISSIONS.${ios ? 'IOS' : 'ANDROID'}.${name}`,
+    }
+  })
+}
+
+const extras: Item[] = ios
+  ? [
+      ...more(['CONTACTS'], person),
+      ...more(['CALENDARS_WRITE_ONLY', 'CALENDARS', 'REMINDERS'], calendar),
+      ...more(['LOCATION_ALWAYS'], location),
+      ...more(['PHOTO_LIBRARY_ADD_ONLY'], photos),
+      ...more(['MEDIA_LIBRARY', 'SPEECH_RECOGNITION', 'MOTION', 'APP_TRACKING_TRANSPARENCY', 'FACE_ID', 'BLUETOOTH', 'STOREKIT'], shield),
+    ]
+  : [
+      ...more(['READ_CONTACTS'], person),
+      ...more(['READ_CALENDAR'], calendar),
+      ...more(['ACCESS_BACKGROUND_LOCATION'], location),
+      ...more(['BLUETOOTH_CONNECT', 'ACTIVITY_RECOGNITION', 'READ_PHONE_STATE', 'SEND_SMS', 'BODY_SENSORS', 'NEARBY_WIFI_DEVICES'], shield),
+    ]
+
+const action = (title: string, code: string, icon: typeof camera, run: () => Promise<unknown>): Item =>
+  ({ key: code, title, why: 'Function', icon, constant: code, run })
+
+const actions: Item[] = ios
+  ? [
+      action('Location accuracy', 'checkLocationAccuracy()', location, checkLocationAccuracy),
+      action('Full accuracy', "requestLocationAccuracy({ purposeKey: 'demo' })", location, () => requestLocationAccuracy({ purposeKey: 'demo' })),
+      action('Photo picker', 'openPhotoPicker()', photos, openPhotoPicker),
+      action('Contact picker', 'openContactPicker()', person, openContactPicker),
+    ]
+  : [
+      action('Exact alarms', 'canScheduleExactAlarms()', calendar, canScheduleExactAlarms),
+      action('Full-screen intent', 'canUseFullScreenIntent()', shield, canUseFullScreenIntent),
+    ]
 
 function palette(dark: boolean) {
   const accent = ios ? (dark ? 0x0a84ffff : 0x0066ccff) : dark ? 0xa8c7faff : 0x0b57d0ff
@@ -115,7 +161,9 @@ function Row({ item, status, last, colors, onRequest, onSettings }: {
           </Text>
         </View>
       </View>
-      {allowed ? (
+      {item.run ? (
+        <Button title="Run" kind="tonal" colors={colors} onPress={onRequest} />
+      ) : allowed ? (
         <View layout={{ width: 84, height: 48, alignItems: 'center', justifyContent: 'center' }}>
           <Image image={checkmark} style={{ tintColor: colors.status.granted }} layout={{ width: 26, height: 26 }} />
         </View>
@@ -147,7 +195,7 @@ export function App() {
     setCall((previous) => ({ ...previous, result: String((error as Error)?.message ?? error) }))
 
   const refresh = () => {
-    for (const item of items) {
+    for (const item of [...items, ...extras]) {
       const status = item.permission ? check(item.permission) : checkNotifications().then((n) => n.status)
       // A request() result such as `blocked` stays visible: check() can only report `denied` for it on Android.
       status.then((next) => setStatuses((previous) =>
@@ -159,6 +207,13 @@ export function App() {
   useEffect(refresh, [])
 
   const requestOne = (item: Item) => {
+    if (item.run) {
+      const code = item.constant
+      setCall({ code, result: 'Running' })
+      item.run().then((value) => setCall({ code, result: `Result: ${JSON.stringify(value) ?? 'done'}` }),
+        (error) => setCall({ code, result: String((error as Error)?.message ?? error) }))
+      return
+    }
     const code = item.permission ? `request(\n  ${item.constant}\n)` : "requestNotifications(['alert', 'sound'])"
     setCall({ code, result: 'Waiting for the system prompt' })
     const status = item.permission
@@ -193,11 +248,27 @@ export function App() {
     return status === RESULTS.GRANTED || status === RESULTS.LIMITED
   }).length
 
+  const section = (list: Item[]) => (
+    <View style={{ background: colors.surface, cornerRadius: ios ? 14 : 24 }} layout={{ overflow: 'hidden' }}>
+      {list.map((item, index) => (
+        <Row
+          key={item.key}
+          item={item}
+          status={statuses[item.key]}
+          last={index === list.length - 1}
+          colors={colors}
+          onRequest={() => requestOne(item)}
+          onSettings={settings}
+        />
+      ))}
+    </View>
+  )
+
   return (
-    <View style={{ background: colors.background }} layout={{ flex: 1 }}>
+    <View style={{ background: colors.background }} layout={{ flex: 1, paddingTop: insets.top }}>
       <ScrollView layout={{ flex: 1 }} contentInsetAdjustmentBehavior="never">
         <ScrollViewContent
-          layout={{ paddingHorizontal: 16, paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }}
+          layout={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 12 }}
         >
           <View layout={{ flexDirection: 'row', alignItems: 'flex-end', marginBottom: 16, paddingLeft: 4 }}>
             <View layout={{ flex: 1, gap: 4 }}>
@@ -207,33 +278,29 @@ export function App() {
             <Button title="Refresh" kind="plain" colors={colors} onPress={refresh} />
           </View>
 
-          <View style={{ background: colors.surface, cornerRadius: ios ? 14 : 24 }} layout={{ overflow: 'hidden' }}>
-            {items.map((item, index) => (
-              <Row
-                key={item.key}
-                item={item}
-                status={statuses[item.key]}
-                last={index === items.length - 1}
-                colors={colors}
-                onRequest={() => requestOne(item)}
-                onSettings={settings}
-              />
-            ))}
-          </View>
+          {section(items)}
 
           <View layout={{ marginTop: 16 }}>
             <Button title="Allow all" kind="filled" colors={colors} onPress={requestAll} />
           </View>
 
-          <View
-            style={{ background: colors.surface, cornerRadius: ios ? 14 : 20 }}
-            layout={{ marginTop: 16, padding: 16, gap: 6 }}
-          >
-            <Text fontSize={13} fontWeight="medium" color={colors.label}>{call.code}</Text>
-            <Text fontSize={13} color={colors.secondary}>{call.result}</Text>
+          <View layout={{ marginTop: 24, marginBottom: 8, paddingLeft: 4 }}>
+            <Text fontSize={15} fontWeight="medium" color={colors.secondary}>More permissions</Text>
           </View>
+          {section(extras)}
+          <View layout={{ marginTop: 24, marginBottom: 8, paddingLeft: 4 }}>
+            <Text fontSize={15} fontWeight="medium" color={colors.secondary}>Functions</Text>
+          </View>
+          {section(actions)}
         </ScrollViewContent>
       </ScrollView>
+      <View
+        style={{ background: colors.surface, cornerRadius: ios ? 14 : 20 }}
+        layout={{ marginHorizontal: 16, marginTop: 8, marginBottom: insets.bottom + 8, padding: 16, gap: 6 }}
+      >
+        <Text fontSize={13} fontWeight="medium" color={colors.label}>{call.code}</Text>
+        <Text fontSize={13} color={colors.secondary}>{call.result}</Text>
+      </View>
     </View>
   )
 }

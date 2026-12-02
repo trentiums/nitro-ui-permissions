@@ -22,7 +22,7 @@ Rebuild the native app afterwards.
 
 Add only what the app requests, and tell the user what you added. Write usage strings that state the real reason.
 
-**iOS handlers are opt-in.** Default: `Camera`, `Microphone`, `PhotoLibrary`, `LocationWhenInUse` (notifications always work). For anything else, list exactly what is used in `ios/nitro-ui-permissions.json`, then run `bun run nitro-ui-permissions && bun run nitro-ui prepare` from the app folder and rebuild. Rerun after reinstalling dependencies. A permission that is not listed returns `unavailable`.
+**iOS handlers are opt-in.** Default: `Camera`, `Microphone`, `PhotoLibrary`, `LocationWhenInUse` (notifications always work). For anything else, list exactly what is used in `ios/nitro-ui-permissions.json`, then run `bun run nitro-ui-permissions && bun run nitro-ui prepare` from the app folder and rebuild. Rerun after reinstalling dependencies. A permission that is not listed returns `unavailable`. Never enable `Siri` unless the app has the Siri entitlement: even `check` terminates the app without it.
 
 | Name in the list | Constant | `Info.plist` key |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ iOS only: `checkLocationAccuracy()`, `requestLocationAccuracy({ purposeKey })`, 
 
 ## Maturity
 
-Permissions and functions beyond camera, microphone, photos, foreground location and notifications are build-tested only. Tell the user to test them.
+Siri, motion, Face ID, Bluetooth and StoreKit prompts on iOS have only been build-tested. Tell the user to test them.
 
 ## Verify
 

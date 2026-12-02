@@ -50,7 +50,10 @@ bun run nitro-ui-permissions   # run from the app folder
 bun run nitro-ui prepare
 ```
 
-Run the first command again whenever you change the list or reinstall dependencies; adding it to your `postinstall` script before `nitro-ui prepare` does that. A permission that is not compiled reports `unavailable`. Notifications are always available.
+Run the first command again whenever you change the list or reinstall dependencies; adding it to your `postinstall` script before `nitro-ui prepare` does that. A permission that is not compiled reports `unavailable`.
+
+> **Siri:** only add `Siri` if your app has the Siri entitlement. Without it iOS terminates the app as soon as the status is checked.
+ Notifications are always available.
 
 | Name in the list | `PERMISSIONS.IOS` | `Info.plist` key |
 | --- | --- | --- |
@@ -150,7 +153,7 @@ const { status, settings } = await requestNotifications(['alert', 'badge', 'soun
 
 **Android:** every `PERMISSIONS.ANDROID` constant, through one runtime-permission path. Declare it in your manifest and follow Android's rules; for example, request foreground location before `ACCESS_BACKGROUND_LOCATION`.
 
-Camera, microphone, photos, foreground location and notifications have been run on a simulator and emulators. The permissions and functions added in 0.2.0 are **build-tested only**; see [TEST_REPORT.md](TEST_REPORT.md).
+Permissions are run on an iOS simulator and Android emulators. Some can't be exercised there (for example motion, Bluetooth and StoreKit on the iOS simulator); [TEST_REPORT.md](TEST_REPORT.md) lists exactly what was run.
 
 ## Android behaviour to know about
 
