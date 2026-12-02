@@ -82,7 +82,7 @@ iOS only: `checkLocationAccuracy()`, `requestLocationAccuracy({ purposeKey })`, 
 
 ## Maturity
 
-Siri, motion, Face ID, Bluetooth and StoreKit prompts on iOS have only been build-tested. Tell the user to test them.
+The Siri prompt on iOS has only been build-tested. Tell the user to test it.
 
 ## Verify
 

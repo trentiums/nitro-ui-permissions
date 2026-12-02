@@ -116,7 +116,7 @@ GitHub Actions runs typecheck, unit tests and an Android debug build. iOS is **n
 | Android arm64 debug build | succeeded |
 | Permissions and functions added in 0.2.0, iOS simulator and Android 17 emulator | run, see below |
 | Packed 0.2.0 tarball in a fresh `create-nitro-ui@0.2.1` app with `["Camera", "Contacts"]` | setup command rewrote `Package.swift`; only those two flags compiled; iOS simulator showed `denied`, `denied`, `unavailable` (camera, contacts, microphone); Android Release build succeeded (not launched) |
-| Example app (Release, all handlers) installed and launched on a physical iPhone 16 Pro | launched; no permission flows verified there |
+| Example app (Release, all handlers) installed and launched on a physical iPhone 16 Pro | launched; permission results below |
 | Packed 0.2.0 tarball in a fresh app (including the setup command) | not done |
 
 ### iOS simulator (iPhone 17, Release, manual taps)
@@ -133,7 +133,17 @@ GitHub Actions runs typecheck, unit tests and an Android debug build. iOS is **n
 | `openPhotoPicker` when photos is not limited | rejects `cannot_open_limited_picker` |
 | `openContactPicker` with limited contacts, then confirm | picker opens (blank for a few seconds first), resolves on dismiss |
 
-Not run: denial paths for these, Siri (needs the entitlement), motion, Face ID, Bluetooth and StoreKit prompts, the limited photo picker itself, reduced-accuracy upgrade.
+Not run: denial paths for these, Siri (needs the entitlement), motion, Face ID, Bluetooth and StoreKit prompts (run on the iPhone, below), the limited photo picker itself, reduced-accuracy upgrade.
+
+### Physical iPhone 16 Pro (reported by the maintainer with screenshots, example app)
+
+| Scenario | Observed |
+| --- | --- |
+| Contacts, both calendar levels, reminders, location always, add-only photos, media library, speech, motion, Face ID, Bluetooth, StoreKit | `granted` |
+| App tracking transparency | `blocked` |
+| `openContactPicker` / `openPhotoPicker` with full access | reject `cannot_open_limited_picker` (expected) |
+
+Not run on the device: the limited pickers themselves.
 
 ### Android 17 emulator (API 37, Release, driven with `adb`)
 

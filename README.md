@@ -8,7 +8,7 @@ Native iOS and Android permissions for [NitroUI](https://nitro-ui.com), with the
 
 *The [example app](example/) on an iOS simulator and an Android 17 emulator.*
 
-> **Status: early (0.2.0).** Tested on an iOS simulator and on Android 13, 14 and 17 emulators. NitroUI itself is brand new and built on an alpha of Nitro. [TEST_REPORT.md](TEST_REPORT.md) has the test results.
+> **Status: early (0.2.0).** Tested on an iOS simulator, an iPhone and Android 13, 14 and 17 emulators. NitroUI itself is brand new and built on an alpha of Nitro. [TEST_REPORT.md](TEST_REPORT.md) has the test results.
 
 ## Features
 
@@ -153,7 +153,7 @@ const { status, settings } = await requestNotifications(['alert', 'badge', 'soun
 
 **Android:** every `PERMISSIONS.ANDROID` constant, through one runtime-permission path. Declare it in your manifest and follow Android's rules; for example, request foreground location before `ACCESS_BACKGROUND_LOCATION`.
 
-Permissions are run on an iOS simulator and Android emulators. Some can't be exercised there (for example motion, Bluetooth and StoreKit on the iOS simulator); [TEST_REPORT.md](TEST_REPORT.md) lists exactly what was run.
+Permissions are run on an iOS simulator and Android emulators. Motion, Face ID, Bluetooth and StoreKit were run on a physical iPhone. [TEST_REPORT.md](TEST_REPORT.md) lists exactly what was run.
 
 ## Android behaviour to know about
 
