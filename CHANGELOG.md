@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-02)
 - iOS: tracking, Bluetooth, calendars, contacts, Face ID, background location, media library, motion, add-only photos, reminders, Siri, speech recognition, StoreKit.
 - Location accuracy, photo and contact pickers, `canScheduleExactAlarms`, `canUseFullScreenIntent`.
 - iOS handlers are opt-in through `ios/nitro-ui-permissions.json` and the `nitro-ui-permissions` setup command.

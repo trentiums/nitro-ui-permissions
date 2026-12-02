@@ -115,6 +115,7 @@ GitHub Actions runs typecheck, unit tests and an Android debug build. iOS is **n
 | iOS opt-in: custom list compiles only those flags; no file compiles the four defaults | verified from build logs |
 | Android arm64 debug build | succeeded |
 | Permissions and functions added in 0.2.0, iOS simulator and Android 17 emulator | run, see below |
+| Packed 0.2.0 tarball in a fresh `create-nitro-ui@0.2.1` app with `["Camera", "Contacts"]` | setup command rewrote `Package.swift`; only those two flags compiled; iOS simulator showed `denied`, `denied`, `unavailable` (camera, contacts, microphone); Android Release build succeeded (not launched) |
 | Example app (Release, all handlers) installed and launched on a physical iPhone 16 Pro | launched; no permission flows verified there |
 | Packed 0.2.0 tarball in a fresh app (including the setup command) | not done |
 
