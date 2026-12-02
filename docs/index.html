@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>nitro-ui-permissions</title>
+<meta name="description" content="Check and request native iOS and Android permissions with the API of react-native-permissions. No React Native or Expo runtime.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Schibsted+Grotesk:ital,wght@0,400..900;1,400&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+<a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="24" height="24">nitro-ui-permissions</a>
+<button type="button" id="open-search">Search <kbd>/</kbd></button>
+<button type="button" id="theme">Theme</button>
+<a href="https://www.npmjs.com/package/nitro-ui-permissions">npm</a>
+<a href="https://github.com/trentiums/nitro-ui-permissions">GitHub</a>
+</header>
+<div class="shell">
+<nav id="nav" aria-label="Documentation"><p>Begin</p><ul><li><a href="index.html" aria-current="page">Overview</a></li><li><a href="start.html">Getting started</a></li><li><a href="configure.html">Configuration</a></li></ul><p>Understand</p><ul><li><a href="statuses.html">Statuses</a></li><li><a href="platforms.html">Platform notes</a></li></ul><p>Reference</p><ul><li><a href="permissions.html">Permissions</a></li><li><a href="api.html">API</a></li></ul><p>Build</p><ul><li><a href="recipes.html">Recipes</a></li><li><a href="migrate.html">Migrating</a></li><li><a href="agents.html">AI agents</a></li></ul><ul class="ext"><li><a href="https://github.com/trentiums/nitro-ui-permissions">GitHub</a></li><li><a href="https://www.npmjs.com/package/nitro-ui-permissions">npm</a></li></ul></nav>
+<main id="main">
+<div class="opener"><h1>Permissions for NitroUI</h1><p>Check and request native iOS and Android permissions with the API of react-native-permissions. No React Native or Expo runtime.</p></div>
+<article>
+
+<p class="actions"><a class="button" href="start.html">Get started</a><a class="button ghost" href="api.html">Read the API</a></p>
+<figure class="code"><figcaption>Terminal<button type="button" class="copy">Copy</button></figcaption><pre><code>bun add nitro-ui-permissions
+bun run nitro-ui prepare</code></pre></figure>
+<h2 id="see-it-run"><a href="#see-it-run">See it run</a></h2>
+<div class="phones">
+<figure><img src="demo-ios.gif" width="360" height="783" alt="Example app requesting permissions on an iOS simulator"><figcaption>iOS simulator</figcaption></figure>
+<figure><img src="demo-android.gif" width="360" height="800" alt="Example app requesting permissions on an Android emulator"><figcaption>Android 17 emulator</figcaption></figure>
+</div>
+<h2 id="five-answers-the-same-on-both-platforms"><a href="#five-answers-the-same-on-both-platforms">Five answers, the same on both platforms</a></h2>
+<p>Every check and request resolves to one of these. <a href="statuses.html">See how they change</a>.</p>
+<dl class="states"><div><dt><span class="chip granted"><i></i>granted</span></dt><dd>Allowed.</dd></div><div><dt><span class="chip limited"><i></i>limited</span></dt><dd>Partially allowed, such as selected photos or contacts.</dd></div><div><dt><span class="chip denied"><i></i>denied</span></dt><dd>Not granted. You can still call <code>request</code>.</dd></div><div><dt><span class="chip blocked"><i></i>blocked</span></dt><dd>The OS will not prompt again. Only Settings can change it.</dd></div><div><dt><span class="chip unavailable"><i></i>unavailable</span></dt><dd>Not supported on this device or OS version, not compiled in, or restricted.</dd></div></dl>
+<h2 id="what-you-get"><a href="#what-you-get">What you get</a></h2>
+<ul>
+<li><code>check</code> never prompts, and importing the package never prompts.</li>
+<li>Requests are serialized, so system dialogs do not overlap.</li>
+<li>iOS handlers are opt-in, so you only link the APIs you use.</li>
+<li>Android requests survive Activity recreation (rotation, font size changes).</li>
+<li>A missing iOS usage description rejects the promise instead of crashing the app.</li>
+</ul>
+<p class="note">This is an early release (0.2.0) for NitroUI 0.2.x, which is built on an alpha of Nitro. <a href="platforms.html#tested">See what has been tested</a>.</p>
+<div class="steps"><span></span><a class="next" href="start.html"><small>Next</small>Getting started</a></div>
+</article>
+<footer>MIT licensed. Portions ported from <a href="https://github.com/zoontek/react-native-permissions">react-native-permissions</a>.</footer>
+</main>
+<aside aria-label="On this page"><p>On this page</p><ul><li><a href="#see-it-run">See it run</a></li><li><a href="#five-answers-the-same-on-both-platforms">Five answers, the same on both platforms</a></li><li><a href="#what-you-get">What you get</a></li></ul></aside>
+</div>
+<dialog id="search" aria-label="Search the documentation"><input type="search" id="q" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off"><ul id="hits"></ul></dialog>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 Native iOS and Android permissions for [NitroUI](https://nitro-ui.com), with the API of [react-native-permissions](https://github.com/zoontek/react-native-permissions). No React Native or Expo runtime.
 
+**[Read the documentation →](https://trentiums.github.io/nitro-ui-permissions/)**
+
 | iOS | Android |
 | :---: | :---: |
 | <img src="https://raw.githubusercontent.com/trentiums/nitro-ui-permissions/main/docs/demo-ios.gif" width="280" alt="Example app requesting permissions on an iOS simulator"> | <img src="https://raw.githubusercontent.com/trentiums/nitro-ui-permissions/main/docs/demo-android.gif" width="280" alt="Example app requesting permissions on an Android emulator"> |

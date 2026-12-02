@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Getting started · nitro-ui-permissions</title>
+<meta name="description" content="From an empty NitroUI app to a working camera prompt.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Schibsted+Grotesk:ital,wght@0,400..900;1,400&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+<a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="24" height="24">nitro-ui-permissions</a>
+<button type="button" id="open-search">Search <kbd>/</kbd></button>
+<button type="button" id="theme">Theme</button>
+<a href="https://www.npmjs.com/package/nitro-ui-permissions">npm</a>
+<a href="https://github.com/trentiums/nitro-ui-permissions">GitHub</a>
+</header>
+<div class="shell">
+<nav id="nav" aria-label="Documentation"><p>Begin</p><ul><li><a href="index.html">Overview</a></li><li><a href="start.html" aria-current="page">Getting started</a></li><li><a href="configure.html">Configuration</a></li></ul><p>Understand</p><ul><li><a href="statuses.html">Statuses</a></li><li><a href="platforms.html">Platform notes</a></li></ul><p>Reference</p><ul><li><a href="permissions.html">Permissions</a></li><li><a href="api.html">API</a></li></ul><p>Build</p><ul><li><a href="recipes.html">Recipes</a></li><li><a href="migrate.html">Migrating</a></li><li><a href="agents.html">AI agents</a></li></ul><ul class="ext"><li><a href="https://github.com/trentiums/nitro-ui-permissions">GitHub</a></li><li><a href="https://www.npmjs.com/package/nitro-ui-permissions">npm</a></li></ul></nav>
+<main id="main">
+<div class="opener"><h1>Getting started</h1><p>From an empty NitroUI app to a working camera prompt.</p></div>
+<article>
+
+<h2 id="requirements"><a href="#requirements">Requirements</a></h2><p>NitroUI 0.2.x, iOS 16 or later, Android 8.0 (API 26) or later.</p>
+<h2 id="1-install"><a href="#1-install">1. Install</a></h2><figure class="code"><figcaption>Terminal<button type="button" class="copy">Copy</button></figcaption><pre><code>bun add nitro-ui-permissions
+bun run nitro-ui prepare</code></pre></figure>
+<h2 id="2-declare-what-you-use"><a href="#2-declare-what-you-use">2. Declare what you use</a></h2>
+<p>The library never edits your app’s configuration. Add only what you request.</p>
+<figure class="code"><figcaption>ios Info.plist<button type="button" class="copy">Copy</button></figcaption><pre><code>&lt;key&gt;NSCameraUsageDescription&lt;/key&gt;
+&lt;string&gt;Take photos for your profile.&lt;/string&gt;</code></pre></figure>
+<figure class="code"><figcaption>android/app/src/main/AndroidManifest.xml<button type="button" class="copy">Copy</button></figcaption><pre><code>&lt;uses-permission android:name="android.permission.CAMERA" /&gt;</code></pre></figure>
+<p>Camera, microphone, photo library and when-in-use location are compiled on iOS by default. For anything else, use the <a href="configure.html">configuration builder</a>.</p>
+<h2 id="3-ask-at-the-moment-you-need-it"><a href="#3-ask-at-the-moment-you-need-it">3. Ask at the moment you need it</a></h2>
+<figure class="code"><figcaption>TypeScript<button type="button" class="copy">Copy</button></figcaption><pre><code>import { Platform } from 'nitro-ui-core'
+import { check, request, openSettings, PERMISSIONS, RESULTS } from 'nitro-ui-permissions'
+
+const camera = Platform.OS === 'ios' ? PERMISSIONS.IOS.CAMERA : PERMISSIONS.ANDROID.CAMERA
+
+async function ensureCamera() {
+  if ((await check(camera)) === RESULTS.GRANTED) return true
+
+  const status = await request(camera)
+  if (status === RESULTS.BLOCKED) {
+    // Explain why in your own UI, then offer a button that calls openSettings().
+  }
+  return status === RESULTS.GRANTED
+}</code></pre></figure>
+<h2 id="4-rebuild-the-native-app"><a href="#4-rebuild-the-native-app">4. Rebuild the native app</a></h2><p>Native configuration only takes effect in a new build. On a fresh install <code>check</code> returns <span class="chip denied"><i></i>denied</span> and <code>request</code> shows the system dialog.</p>
+<h2 id="try-the-example-app"><a href="#try-the-example-app">Try the example app</a></h2><figure class="code"><figcaption>Terminal<button type="button" class="copy">Copy</button></figcaption><pre><code>git clone https://github.com/trentiums/nitro-ui-permissions
+cd nitro-ui-permissions &amp;&amp; bun install
+cd example &amp;&amp; bun run ios      # or: bun run android</code></pre></figure>
+<div class="steps"><a class="prev" href="index.html"><small>Previous</small>Overview</a><a class="next" href="configure.html"><small>Next</small>Configuration</a></div>
+</article>
+<footer>MIT licensed. Portions ported from <a href="https://github.com/zoontek/react-native-permissions">react-native-permissions</a>.</footer>
+</main>
+<aside aria-label="On this page"><p>On this page</p><ul><li><a href="#requirements">Requirements</a></li><li><a href="#1-install">1. Install</a></li><li><a href="#2-declare-what-you-use">2. Declare what you use</a></li><li><a href="#3-ask-at-the-moment-you-need-it">3. Ask at the moment you need it</a></li><li><a href="#4-rebuild-the-native-app">4. Rebuild the native app</a></li><li><a href="#try-the-example-app">Try the example app</a></li></ul></aside>
+</div>
+<dialog id="search" aria-label="Search the documentation"><input type="search" id="q" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off"><ul id="hits"></ul></dialog>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

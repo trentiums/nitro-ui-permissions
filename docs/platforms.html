@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platform notes · nitro-ui-permissions</title>
+<meta name="description" content="Where iOS and Android behave differently, and what has been run.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Schibsted+Grotesk:ital,wght@0,400..900;1,400&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+<a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="24" height="24">nitro-ui-permissions</a>
+<button type="button" id="open-search">Search <kbd>/</kbd></button>
+<button type="button" id="theme">Theme</button>
+<a href="https://www.npmjs.com/package/nitro-ui-permissions">npm</a>
+<a href="https://github.com/trentiums/nitro-ui-permissions">GitHub</a>
+</header>
+<div class="shell">
+<nav id="nav" aria-label="Documentation"><p>Begin</p><ul><li><a href="index.html">Overview</a></li><li><a href="start.html">Getting started</a></li><li><a href="configure.html">Configuration</a></li></ul><p>Understand</p><ul><li><a href="statuses.html">Statuses</a></li><li><a href="platforms.html" aria-current="page">Platform notes</a></li></ul><p>Reference</p><ul><li><a href="permissions.html">Permissions</a></li><li><a href="api.html">API</a></li></ul><p>Build</p><ul><li><a href="recipes.html">Recipes</a></li><li><a href="migrate.html">Migrating</a></li><li><a href="agents.html">AI agents</a></li></ul><ul class="ext"><li><a href="https://github.com/trentiums/nitro-ui-permissions">GitHub</a></li><li><a href="https://www.npmjs.com/package/nitro-ui-permissions">npm</a></li></ul></nav>
+<main id="main">
+<div class="opener"><h1>Platform notes</h1><p>Where iOS and Android behave differently, and what has been run.</p></div>
+<article>
+
+<h2 id="android"><a href="#android">Android</a></h2><ul>
+<li><code>check</code> cannot tell “never asked” from “permanently denied”.</li>
+<li>Dismissing a first-time prompt returns <code>blocked</code>, although a later <code>request</code> shows the dialog again. react-native-permissions behaves likewise.</li>
+<li>Below Android 13 there is no photo permission under the media names (<code>unavailable</code>) and no notification prompt.</li></ul>
+<h2 id="ios"><a href="#ios">iOS</a></h2><ul>
+<li>Only compiled handlers answer; the rest report <code>unavailable</code>.</li>
+<li>Checking <code>Siri</code> without the entitlement terminates the app.</li>
+<li>The limited photo and contact pickers need limited access.</li></ul>
+<h2 id="tested"><a href="#tested">What has been tested</a></h2>
+<div class="scroll"><table><thead><tr><th>Area</th><th>iOS</th><th>Android</th></tr></thead><tbody><tr><td>Core check, request, notifications, settings</td><td>Run</td><td>Run</td></tr><tr><td>Camera, microphone, photos, foreground location</td><td>Run</td><td>Run</td></tr><tr><td>Calendars, contacts, location always, media, reminders, speech, tracking</td><td>Run</td><td>n/a</td></tr><tr><td>Bluetooth, Face ID, motion, StoreKit</td><td>Run on an iPhone</td><td>n/a</td></tr><tr><td>Siri</td><td>Build tested</td><td>n/a</td></tr><tr><td>Background location, contacts, calendar, Bluetooth, activity, phone, SMS, sensors, Wi-Fi</td><td>n/a</td><td>Run (API 37)</td></tr><tr><td>Other Android constants</td><td>n/a</td><td>Build tested</td></tr><tr><td>Limited photo picker</td><td>Only the not-limited rejection</td><td>n/a</td></tr></tbody></table></div>
+<p>Runs cover an iOS simulator, an iPhone and Android 13, 14 and 17 emulators. The <a href="https://github.com/trentiums/nitro-ui-permissions/blob/main/TEST_REPORT.md">test report</a> lists each scenario.</p>
+<div class="steps"><a class="prev" href="statuses.html"><small>Previous</small>Statuses</a><a class="next" href="permissions.html"><small>Next</small>Permissions</a></div>
+</article>
+<footer>MIT licensed. Portions ported from <a href="https://github.com/zoontek/react-native-permissions">react-native-permissions</a>.</footer>
+</main>
+<aside aria-label="On this page"><p>On this page</p><ul><li><a href="#android">Android</a></li><li><a href="#ios">iOS</a></li><li><a href="#tested">What has been tested</a></li></ul></aside>
+</div>
+<dialog id="search" aria-label="Search the documentation"><input type="search" id="q" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off"><ul id="hits"></ul></dialog>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

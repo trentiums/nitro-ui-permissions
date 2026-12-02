@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statuses · nitro-ui-permissions</title>
+<meta name="description" content="Pick a status to see what it means and what your app should do next.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Schibsted+Grotesk:ital,wght@0,400..900;1,400&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+<a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="24" height="24">nitro-ui-permissions</a>
+<button type="button" id="open-search">Search <kbd>/</kbd></button>
+<button type="button" id="theme">Theme</button>
+<a href="https://www.npmjs.com/package/nitro-ui-permissions">npm</a>
+<a href="https://github.com/trentiums/nitro-ui-permissions">GitHub</a>
+</header>
+<div class="shell">
+<nav id="nav" aria-label="Documentation"><p>Begin</p><ul><li><a href="index.html">Overview</a></li><li><a href="start.html">Getting started</a></li><li><a href="configure.html">Configuration</a></li></ul><p>Understand</p><ul><li><a href="statuses.html" aria-current="page">Statuses</a></li><li><a href="platforms.html">Platform notes</a></li></ul><p>Reference</p><ul><li><a href="permissions.html">Permissions</a></li><li><a href="api.html">API</a></li></ul><p>Build</p><ul><li><a href="recipes.html">Recipes</a></li><li><a href="migrate.html">Migrating</a></li><li><a href="agents.html">AI agents</a></li></ul><ul class="ext"><li><a href="https://github.com/trentiums/nitro-ui-permissions">GitHub</a></li><li><a href="https://www.npmjs.com/package/nitro-ui-permissions">npm</a></li></ul></nav>
+<main id="main">
+<div class="opener"><h1>Statuses and how they change</h1><p>Pick a status to see what it means and what your app should do next.</p></div>
+<article>
+
+<h2 id="explorer"><a href="#explorer">Explorer</a></h2>
+<div class="explorer"><div role="tablist" aria-label="Status"><button type="button" role="tab" id="tab-granted" aria-controls="panel-granted" aria-selected="false" class="chip granted"><i></i>granted</button><button type="button" role="tab" id="tab-limited" aria-controls="panel-limited" aria-selected="false" class="chip limited"><i></i>limited</button><button type="button" role="tab" id="tab-denied" aria-controls="panel-denied" aria-selected="true" class="chip denied"><i></i>denied</button><button type="button" role="tab" id="tab-blocked" aria-controls="panel-blocked" aria-selected="false" class="chip blocked"><i></i>blocked</button><button type="button" role="tab" id="tab-unavailable" aria-controls="panel-unavailable" aria-selected="false" class="chip unavailable"><i></i>unavailable</button></div>
+<div role="tabpanel" id="panel-granted" aria-labelledby="tab-granted" hidden><p><strong>Means</strong> Allowed.</p><p><strong>Do</strong> Use the feature.</p></div><div role="tabpanel" id="panel-limited" aria-labelledby="tab-limited" hidden><p><strong>Means</strong> Partially allowed, such as selected photos or contacts.</p><p><strong>Do</strong> Use the feature with what you were given.</p></div><div role="tabpanel" id="panel-denied" aria-labelledby="tab-denied"><p><strong>Means</strong> Not granted. You can still call <code>request</code>.</p><p><strong>Do</strong> Call <code>request</code> when the user asks for the feature.</p></div><div role="tabpanel" id="panel-blocked" aria-labelledby="tab-blocked" hidden><p><strong>Means</strong> The OS will not prompt again. Only Settings can change it.</p><p><strong>Do</strong> Explain why, then offer a button that calls <code>openSettings()</code>.</p></div><div role="tabpanel" id="panel-unavailable" aria-labelledby="tab-unavailable" hidden><p><strong>Means</strong> Not supported on this device or OS version, not compiled in, or restricted.</p><p><strong>Do</strong> Hide the feature or offer another path.</p></div></div>
+<h2 id="transitions"><a href="#transitions">Transitions</a></h2>
+<div class="scroll"><table><thead><tr><th>From</th><th>Event</th><th>To</th></tr></thead><tbody><tr><td><span class="chip denied"><i></i>denied</span></td><td>User allows the prompt</td><td><span class="chip granted"><i></i>granted</span></td></tr><tr><td><span class="chip denied"><i></i>denied</span></td><td>User picks only some photos or contacts</td><td><span class="chip limited"><i></i>limited</span></td></tr><tr><td><span class="chip denied"><i></i>denied</span></td><td>iOS: user refuses</td><td><span class="chip blocked"><i></i>blocked</span></td></tr><tr><td><span class="chip denied"><i></i>denied</span></td><td>Android: user refuses a second time</td><td><span class="chip blocked"><i></i>blocked</span></td></tr><tr><td><span class="chip blocked"><i></i>blocked</span></td><td>User changes it in Settings</td><td>whatever they chose</td></tr></tbody></table></div>
+<p class="note">On Android, <code>check</code> cannot tell “never asked” from “permanently denied”: both are <span class="chip denied"><i></i>denied</span>. Only <code>request</code> reports <span class="chip blocked"><i></i>blocked</span>.</p>
+<h2 id="handle-all-five"><a href="#handle-all-five">Handle all five</a></h2>
+<figure class="code"><figcaption>TypeScript<button type="button" class="copy">Copy</button></figcaption><pre><code>switch (await request(permission)) {
+  case RESULTS.GRANTED:
+  case RESULTS.LIMITED:     return start()
+  case RESULTS.DENIED:      return showAskAgain()
+  case RESULTS.BLOCKED:     return showOpenSettings()
+  case RESULTS.UNAVAILABLE: return hideFeature()
+}</code></pre></figure>
+<div class="steps"><a class="prev" href="configure.html"><small>Previous</small>Configuration</a><a class="next" href="platforms.html"><small>Next</small>Platform notes</a></div>
+</article>
+<footer>MIT licensed. Portions ported from <a href="https://github.com/zoontek/react-native-permissions">react-native-permissions</a>.</footer>
+</main>
+<aside aria-label="On this page"><p>On this page</p><ul><li><a href="#explorer">Explorer</a></li><li><a href="#transitions">Transitions</a></li><li><a href="#handle-all-five">Handle all five</a></li></ul></aside>
+</div>
+<dialog id="search" aria-label="Search the documentation"><input type="search" id="q" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off"><ul id="hits"></ul></dialog>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
