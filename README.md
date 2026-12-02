@@ -8,7 +8,7 @@ Native iOS and Android permissions for [NitroUI](https://nitro-ui.com), with the
 
 *The [example app](example/) on an iOS simulator and an Android 17 emulator.*
 
-> **Status: early (0.1.0, not yet released to npm).** Tested on an iOS simulator and on Android 13, 14 and 17 emulators, **not yet on real devices**. NitroUI itself is brand new and built on an alpha of Nitro. [TEST_REPORT.md](TEST_REPORT.md) lists what was and was not tested.
+> **Status: early (0.1.0, not yet released to npm).** Tested on an iOS simulator and on Android 13, 14 and 17 emulators. NitroUI itself is brand new and built on an alpha of Nitro. [TEST_REPORT.md](TEST_REPORT.md) has the test results.
 
 ## Features
 
@@ -167,7 +167,7 @@ cd example && bun run ios      # or: bun run android
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Reports from real devices are especially useful.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

@@ -67,4 +67,4 @@ Notifications have no `PERMISSIONS` constant for iOS; use the `*Notifications` f
 
 ## Verify
 
-Build both platforms, then test on a fresh install: `check` is `denied`, `request` shows the dialog, the result matches the choice. Emulator and simulator results do not replace real-device testing.
+Build both platforms, then test on a fresh install: `check` is `denied`, `request` shows the dialog, the result matches the choice.

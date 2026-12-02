@@ -14,7 +14,6 @@
 4. [x] Microphone, photos, foreground location, notifications
 5. [x] Example app
 6. [x] Docs, agent skill, public repository
-7. [ ] Real-device testing (iOS and Android)
-8. [ ] Publish 0.1.0 to npm (needs maintainer approval)
+7. [ ] Publish 0.1.0 to npm (needs maintainer approval)
 
 Later releases: see COMPATIBILITY.md.

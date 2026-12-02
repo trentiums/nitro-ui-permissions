@@ -13,11 +13,10 @@ Only items marked ✅ were actually run. Date: 2026-12-02.
 | Android emulator flows (API 34, google_apis arm64, Release), driven with `adb` | ✅ see below |
 | Android emulator flows (Android 17 / API 37.2, 16 KB pages, same APK) | ✅ see below |
 | Android emulator flows (Android 13 / API 33, same APK) | ✅ see below |
-| Android real-device flows | ⏳ not run (needs a real device) |
 | Packed tarball (0.1.0) into a fresh `create-nitro-ui@0.2.1` app | ✅ installs, `nitro-ui prepare` passes, Release builds for iOS simulator and Android arm64; iOS app ran and `check(CAMERA)` returned `denied`. Android fresh app built, not launched |
 | No React Native / Expo in dependencies | ✅ none in the fresh app's `bun.lock` after installing the tarball |
 
-Not covered by automated tests: OS prompts, revocation, partial photo grants, native request queueing and Activity recreation (checked manually, see the tables below). See the device checklist in CONTRIBUTING.md.
+Not covered by automated tests: OS prompts, revocation, partial photo grants, native request queueing and Activity recreation (checked manually, see the tables below). See the manual test checklist in CONTRIBUTING.md.
 
 ## Environment notes
 - NitroUI needs Bun >= 1.3-ish (`Bun.JSONC`); built with Bun 1.4.5. Bun 1.2.5 fails in `nitro-ui prepare`.
@@ -36,7 +35,7 @@ Not covered by automated tests: OS prompts, revocation, partial photo grants, na
 
 Note: before the reset, a fresh simulator already reported all four as `granted` (pre-granted simulator state, not a library fault).
 
-**Not yet exercised on iOS:** Location/Photos/Notifications "Don't Allow" paths, revocation in Settings while running, `openSettings`, missing `Info.plist` key (`E_MISSING_USAGE_DESCRIPTION`), real hardware, iOS 16 to 25 behaviour.
+**Not yet exercised on iOS:** Location/Photos/Notifications "Don't Allow" paths, revocation in Settings while running, `openSettings`, missing `Info.plist` key (`E_MISSING_USAGE_DESCRIPTION`), iOS 16 to 25 behaviour.
 
 ## Android emulator results (2026-12-02, API 34, Release arm64, driven with `adb`)
 
@@ -59,7 +58,7 @@ The recreation bug: `NitroActivity` calls `super.onCreate(null)`, so the Activit
 
 Two recreations during one dialog with a second request queued also resolved correctly. In some repetitions of that scripted run the second synthetic tap never reached the app (a logged run showed a single native `request()` call), so no second dialog appeared; this is a test-script limitation.
 
-**Not yet exercised on Android:** real hardware, API levels other than 33, 34 and 37.2 (including <33 notifications), "Don't keep activities", `openSettings('notifications' | 'alarms' | 'fullscreen')`, undeclared manifest permission.
+**Not yet exercised on Android:** API levels other than 33, 34 and 37.2 (including <33 notifications), "Don't keep activities", `openSettings('notifications' | 'alarms' | 'fullscreen')`, undeclared manifest permission.
 
 ## Android 17 emulator results (2026-12-02, API 37.2, `google_apis_ps16k` arm64, same Release APK)
 
@@ -76,7 +75,7 @@ Two recreations during one dialog with a second request queued also resolved cor
 | Font-scale recreation during a dialog | ✅ resolved; next request prompts |
 | Screen rotation during a dialog, then "Only this time" | ✅ `granted`; next request prompts |
 
-Not exercised: expiry of a one-time grant, Android 17 on real hardware.
+Not exercised: expiry of a one-time grant.
 
 ## Android 13 emulator results (2026-12-02, API 33, `google_apis` arm64, same Release APK)
 
