@@ -1,5 +1,6 @@
 // Ported from react-native-permissions ios/LocationWhenInUse/RNPermissionHandlerLocationWhenInUse.mm (MIT).
 // See UPSTREAM.md.
+#if PERMISSION_LocationWhenInUse
 import CoreLocation
 
 struct LocationWhenInUseHandler: PermissionHandler {
@@ -52,3 +53,4 @@ final class LocationRequester: NSObject, @preconcurrency CLLocationManagerDelega
     continuation.resume(returning: status)
   }
 }
+#endif

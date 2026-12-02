@@ -23,5 +23,11 @@ export declare class PermissionsNative extends HybridObject {
   checkNotifications(): Promise<NativeNotificationsResult>
   requestNotifications(options: string[]): Promise<NativeNotificationsResult>
   openSettings(type: string): Promise<void>
+  checkLocationAccuracy(): Promise<string>
+  requestLocationAccuracy(purposeKey: string): Promise<string>
+  openPhotoPicker(): Promise<void>
+  openContactPicker(): Promise<void>
+  canScheduleExactAlarms(): Promise<boolean>
+  canUseFullScreenIntent(): Promise<boolean>
   shouldShowRequestRationale(permission: string): Promise<boolean>
 }

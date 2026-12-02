@@ -1,17 +1,16 @@
 # Compatibility with react-native-permissions 5.7.0
 
-| Feature | iOS | Android | Notes |
-| --- | --- | --- | --- |
-| check / request / checkMultiple / requestMultiple | ✅ (simulator) | ✅ (see TEST_REPORT) | |
-| checkNotifications / requestNotifications | ✅ | ✅ | Android <13 reads app-level switch |
-| openSettings | ✅ | ✅ | |
-| Camera, Microphone, Photos, Location (when in use) | ✅ | ✅ | |
-| Limited photos | ✅ | ✅ API 34+ | |
-| checkLocationAccuracy / requestLocationAccuracy | ❌ rejects | n/a | planned |
-| openPhotoPicker / openContactPicker | ❌ rejects | n/a | planned |
-| canScheduleExactAlarms / canUseFullScreenIntent | n/a | ❌ | planned |
-| Contacts, Calendars, Reminders, Bluetooth, Motion, Speech, Siri, FaceID, MediaLibrary, StoreKit, ATT, Location Always | ❌ | | planned |
-| Windows | out of scope | | |
-| React Native / Expo | out of scope | | |
+"Run" = exercised on a simulator or emulator (see TEST_REPORT.md). "Built" = compiles, not yet run.
 
-Supported OS: iOS 16+, Android API 26+ (NitroUI floor). Android 13+ photo/notification permissions are version-gated; unavailable ones return `unavailable`.
+| Feature | iOS | Android |
+| --- | --- | --- |
+| check / request / checkMultiple / requestMultiple | Run | Run |
+| checkNotifications / requestNotifications / openSettings | Run | Run |
+| Camera, microphone, photos (incl. limited), foreground location | Run | Run |
+| Tracking, Bluetooth, calendars (full, write-only), contacts, Face ID, background location, media library, motion, add-only photos, reminders, Siri, speech, StoreKit | Built (opt-in) | n/a or generic path, not run |
+| Other Android constants (background location, contacts, calendar, Bluetooth, phone, SMS, sensors...) | n/a | Built, not run |
+| Location accuracy, photo picker, contact picker | Built (opt-in) | rejects |
+| canScheduleExactAlarms / canUseFullScreenIntent | rejects | Built |
+| Object-form rationale, Windows, React Native / Expo | not supported | not supported |
+
+Supported OS: iOS 16+, Android API 26+. OS-version-gated permissions return `unavailable` where missing.

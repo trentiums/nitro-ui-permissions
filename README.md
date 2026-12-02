@@ -8,11 +8,11 @@ Native iOS and Android permissions for [NitroUI](https://nitro-ui.com), with the
 
 *The [example app](example/) on an iOS simulator and an Android 17 emulator.*
 
-> **Status: early (0.1.0).** Tested on an iOS simulator and on Android 13, 14 and 17 emulators. NitroUI itself is brand new and built on an alpha of Nitro. [TEST_REPORT.md](TEST_REPORT.md) has the test results.
+> **Status: early (0.2.0).** Tested on an iOS simulator and on Android 13, 14 and 17 emulators. NitroUI itself is brand new and built on an alpha of Nitro. [TEST_REPORT.md](TEST_REPORT.md) has the test results.
 
 ## Features
 
-- Camera, microphone, photos, foreground location and notifications
+- The permissions of react-native-permissions on iOS and Android; iOS handlers are opt-in
 - `check` never prompts, and importing the package never prompts
 - Requests are serialized, so system dialogs do not overlap
 - Partial photo access reported as `limited`
@@ -37,20 +37,42 @@ Then add the configuration below and rebuild the native app.
 
 The library never edits your app's configuration. Add only what you request.
 
-**iOS**, in `ios/<App>/Info.plist`:
+### iOS: choose your permissions
 
-```xml
-<key>NSCameraUsageDescription</key>
-<string>Why you need the camera</string>
-<key>NSMicrophoneUsageDescription</key>
-<string>Why you need the microphone</string>
-<key>NSPhotoLibraryUsageDescription</key>
-<string>Why you need photos</string>
-<key>NSLocationWhenInUseUsageDescription</key>
-<string>Why you need location</string>
+Apple can reject an app that links a permission API without the matching usage string, so iOS handlers are opt-in. By default `Camera`, `Microphone`, `PhotoLibrary` and `LocationWhenInUse` are compiled (as in 0.1.0). To change that, create `ios/nitro-ui-permissions.json` with exactly what you use:
+
+```json
+{ "permissions": ["Camera", "Contacts"] }
 ```
 
-Notifications need no `Info.plist` key.
+```sh
+bun run nitro-ui-permissions   # run from the app folder
+bun run nitro-ui prepare
+```
+
+Run the first command again whenever you change the list or reinstall dependencies; adding it to your `postinstall` script before `nitro-ui prepare` does that. A permission that is not compiled reports `unavailable`. Notifications are always available.
+
+| Name in the list | `PERMISSIONS.IOS` | `Info.plist` key |
+| --- | --- | --- |
+| `AppTrackingTransparency` | `APP_TRACKING_TRANSPARENCY` | NSUserTrackingUsageDescription |
+| `Bluetooth` | `BLUETOOTH` | NSBluetoothAlwaysUsageDescription |
+| `Calendars` | `CALENDARS` | NSCalendarsFullAccessUsageDescription |
+| `CalendarsWriteOnly` | `CALENDARS_WRITE_ONLY` | NSCalendarsWriteOnlyAccessUsageDescription |
+| `Camera` | `CAMERA` | NSCameraUsageDescription |
+| `Contacts` | `CONTACTS` | NSContactsUsageDescription |
+| `FaceID` | `FACE_ID` | NSFaceIDUsageDescription |
+| `LocationAccuracy` | `(location accuracy functions)` | NSLocationTemporaryUsageDescriptionDictionary |
+| `LocationAlways` | `LOCATION_ALWAYS` | NSLocationAlwaysAndWhenInUseUsageDescription and NSLocationWhenInUseUsageDescription |
+| `LocationWhenInUse` | `LOCATION_WHEN_IN_USE` | NSLocationWhenInUseUsageDescription |
+| `MediaLibrary` | `MEDIA_LIBRARY` | NSAppleMusicUsageDescription |
+| `Microphone` | `MICROPHONE` | NSMicrophoneUsageDescription |
+| `Motion` | `MOTION` | NSMotionUsageDescription |
+| `PhotoLibrary` | `PHOTO_LIBRARY` | NSPhotoLibraryUsageDescription |
+| `PhotoLibraryAddOnly` | `PHOTO_LIBRARY_ADD_ONLY` | NSPhotoLibraryAddUsageDescription |
+| `Reminders` | `REMINDERS` | NSRemindersFullAccessUsageDescription |
+| `Siri` | `SIRI` | NSSiriUsageDescription (plus the Siri entitlement) |
+| `SpeechRecognition` | `SPEECH_RECOGNITION` | NSSpeechRecognitionUsageDescription |
+| `StoreKit` | `STOREKIT` | NSAppleMusicUsageDescription |
 
 **Android**, in `android/app/src/main/AndroidManifest.xml`:
 
@@ -107,7 +129,10 @@ const { status, settings } = await requestNotifications(['alert', 'badge', 'soun
 | `checkNotifications()` | `{ status, settings }` | `settings` is `{}` on Android |
 | `requestNotifications(options?, rationale?)` | `{ status, settings }` | Prompts on iOS and Android 13+ |
 | `openSettings(type?)` | `void` | `'application'` (default) or `'notifications'`; Android also `'alarms'`, `'fullscreen'` |
-| `checkLocationAccuracy`, `requestLocationAccuracy`, `openPhotoPicker` | rejects | Not implemented yet |
+| `checkLocationAccuracy()` / `requestLocationAccuracy({ purposeKey })` | `'full' \| 'reduced'` | iOS; needs `LocationAccuracy` |
+| `openPhotoPicker()` | `void` | iOS, limited photo access; needs `PhotoLibrary` |
+| `openContactPicker()` | `void` | iOS 18+, limited contact access; needs `Contacts` |
+| `canScheduleExactAlarms()`, `canUseFullScreenIntent()` | `boolean` | Android |
 
 ### Statuses
 
@@ -121,15 +146,11 @@ const { status, settings } = await requestNotifications(['alert', 'badge', 'soun
 
 ## Supported permissions
 
-| Capability | iOS (`PERMISSIONS.IOS`) | Android (`PERMISSIONS.ANDROID`) |
-| --- | --- | --- |
-| Camera | `CAMERA` | `CAMERA` |
-| Microphone | `MICROPHONE` | `RECORD_AUDIO` |
-| Photos | `PHOTO_LIBRARY` | `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO` (API 33+) |
-| Foreground location | `LOCATION_WHEN_IN_USE` | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` |
-| Notifications | `requestNotifications()` | `requestNotifications()` |
+**iOS:** every permission in the table under [Configuration](#ios-choose-your-permissions), plus notifications.
 
-On iOS only these have native handlers. On Android, other `android.*` permission strings go through the same runtime-permission code but are not tested. Progress on the rest is in [COMPATIBILITY.md](COMPATIBILITY.md).
+**Android:** every `PERMISSIONS.ANDROID` constant, through one runtime-permission path. Declare it in your manifest and follow Android's rules; for example, request foreground location before `ACCESS_BACKGROUND_LOCATION`.
+
+Camera, microphone, photos, foreground location and notifications have been run on a simulator and emulators. The permissions and functions added in 0.2.0 are **build-tested only**; see [TEST_REPORT.md](TEST_REPORT.md).
 
 ## Android behaviour to know about
 
@@ -141,8 +162,7 @@ On iOS only these have native handlers. On Android, other `android.*` permission
 
 1. Import from `nitro-ui-permissions`. Supported calls keep their signatures.
 2. Replace object rationales (`{ title, message }`) with a function `() => Promise<boolean>` that shows your own UI.
-3. Remove `setup_permissions` Podfile entries and Expo config plugins.
-4. Check [Supported permissions](#supported-permissions): contacts, background location, Bluetooth, calendar and others are not ported yet.
+3. Move your `setup_permissions` Podfile list into `ios/nitro-ui-permissions.json` and remove Expo config plugins.
 
 ## For AI coding agents
 

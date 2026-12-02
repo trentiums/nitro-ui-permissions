@@ -18,9 +18,6 @@ export * from './types'
 
 const uniq = <T>(items: T[]): T[] => items.filter((item, i) => item != null && items.indexOf(item) === i)
 
-const notSupported = (name: string): Promise<never> =>
-  Promise.reject(new Error(`[nitro-ui-permissions] ${name} is not supported in this release. See COMPATIBILITY.md.`))
-
 export const check = async (permission: Permission): Promise<PermissionStatus> =>
   (await native().check(permission)) as PermissionStatus
 
@@ -58,15 +55,26 @@ export const openSettings = async (type: SettingsType = 'application'): Promise<
   await native().openSettings(type)
 }
 
-// Tracked for a later release (see COMPATIBILITY.md). They reject instead of pretending to work.
-export const checkLocationAccuracy = (): Promise<LocationAccuracy> => notSupported('checkLocationAccuracy')
-export const requestLocationAccuracy = (_options: LocationAccuracyOptions): Promise<LocationAccuracy> =>
-  notSupported('requestLocationAccuracy')
-export const openPhotoPicker = (): Promise<void> => notSupported('openPhotoPicker')
+// iOS only (reject on Android).
+export const checkLocationAccuracy = async (): Promise<LocationAccuracy> =>
+  (await native().checkLocationAccuracy()) as LocationAccuracy
+export const requestLocationAccuracy = async ({ purposeKey }: LocationAccuracyOptions): Promise<LocationAccuracy> =>
+  (await native().requestLocationAccuracy(purposeKey)) as LocationAccuracy
+export const openPhotoPicker = async (): Promise<void> => {
+  await native().openPhotoPicker()
+}
+export const openContactPicker = async (): Promise<void> => {
+  await native().openContactPicker()
+}
+
+// Android only (reject on iOS).
+export const canScheduleExactAlarms = async (): Promise<boolean> => native().canScheduleExactAlarms()
+export const canUseFullScreenIntent = async (): Promise<boolean> => native().canUseFullScreenIntent()
 
 export default {
   PERMISSIONS, RESULTS,
   check, request, checkMultiple, requestMultiple,
   checkNotifications, requestNotifications, openSettings,
-  checkLocationAccuracy, requestLocationAccuracy, openPhotoPicker,
+  checkLocationAccuracy, requestLocationAccuracy, openPhotoPicker, openContactPicker,
+  canScheduleExactAlarms, canUseFullScreenIntent,
 }

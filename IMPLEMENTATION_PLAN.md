@@ -15,6 +15,7 @@
 5. [x] Example app
 6. [x] Docs, agent skill, public repository
 7. [x] Publish 0.1.0 to npm
-8. [ ] 0.2.0: port the remaining react-native-permissions permissions and APIs
+8. [x] 0.2.0: port the remaining permissions and APIs (build-tested)
+9. [ ] Run the 0.2.0 permissions, then publish
 
 Later releases: see COMPATIBILITY.md.

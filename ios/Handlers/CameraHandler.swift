@@ -1,4 +1,5 @@
 // Ported from react-native-permissions ios/Camera/RNPermissionHandlerCamera.mm (MIT). See UPSTREAM.md.
+#if PERMISSION_Camera
 import AVFoundation
 
 struct CameraHandler: PermissionHandler {
@@ -19,3 +20,4 @@ struct CameraHandler: PermissionHandler {
     return granted ? .authorized : await currentStatus()
   }
 }
+#endif

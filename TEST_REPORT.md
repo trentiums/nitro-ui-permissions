@@ -105,3 +105,14 @@ Not checked on the redesigned UI: "Allow all" on iOS, large font sizes, screen r
 ## CI
 
 GitHub Actions runs typecheck, unit tests and an Android debug build. iOS is **not** built in CI: the project needs Xcode 27 and the `macos-26` runner offered at most 26.6. iOS builds are verified locally only.
+
+## 0.2.0 (2026-12-02)
+
+| Check | Result |
+| --- | --- |
+| Typecheck; unit tests | pass; 15 pass |
+| iOS simulator build with all 20 handler names enabled | succeeded |
+| iOS opt-in: custom list compiles only those flags; no file compiles the four defaults | verified from build logs |
+| Android arm64 debug build | succeeded |
+| Running any permission or function added in 0.2.0 | not done |
+| Packed 0.2.0 tarball in a fresh app (including the setup command) | not done |

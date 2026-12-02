@@ -90,6 +90,66 @@ namespace margelo::nitro::permissions {
     return std::move(__result.value());
   }
 
+  Promise<swift::String> HybridPermissionsNativeSpecSwift::checkLocationAccuracy() {
+    auto __result = withCxxResult<Promise<swift::String>>([&](void* __outResult) {
+      return _swiftPart.checkLocationAccuracy(__outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<swift::String> HybridPermissionsNativeSpecSwift::requestLocationAccuracy(const swift::String& purposeKey) {
+    auto __result = withCxxResult<Promise<swift::String>>([&](void* __outResult) {
+      return _swiftPart.requestLocationAccuracy(purposeKey, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<void> HybridPermissionsNativeSpecSwift::openPhotoPicker() {
+    auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
+      return _swiftPart.openPhotoPicker(__outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<void> HybridPermissionsNativeSpecSwift::openContactPicker() {
+    auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
+      return _swiftPart.openContactPicker(__outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<bool> HybridPermissionsNativeSpecSwift::canScheduleExactAlarms() {
+    auto __result = withCxxResult<Promise<bool>>([&](void* __outResult) {
+      return _swiftPart.canScheduleExactAlarms(__outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<bool> HybridPermissionsNativeSpecSwift::canUseFullScreenIntent() {
+    auto __result = withCxxResult<Promise<bool>>([&](void* __outResult) {
+      return _swiftPart.canUseFullScreenIntent(__outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   Promise<bool> HybridPermissionsNativeSpecSwift::shouldShowRequestRationale(const swift::String& permission) {
     auto __result = withCxxResult<Promise<bool>>([&](void* __outResult) {
       return _swiftPart.shouldShowRequestRationale(permission, __outResult);
@@ -119,6 +179,12 @@ namespace margelo::nitro::permissions {
       clazz.registerHybridMethod("checkNotifications", &HybridPermissionsNativeSpecSwift::checkNotifications);
       clazz.registerHybridMethod("requestNotifications", &HybridPermissionsNativeSpecSwift::requestNotifications);
       clazz.registerHybridMethod("openSettings", &HybridPermissionsNativeSpecSwift::openSettings);
+      clazz.registerHybridMethod("checkLocationAccuracy", &HybridPermissionsNativeSpecSwift::checkLocationAccuracy);
+      clazz.registerHybridMethod("requestLocationAccuracy", &HybridPermissionsNativeSpecSwift::requestLocationAccuracy);
+      clazz.registerHybridMethod("openPhotoPicker", &HybridPermissionsNativeSpecSwift::openPhotoPicker);
+      clazz.registerHybridMethod("openContactPicker", &HybridPermissionsNativeSpecSwift::openContactPicker);
+      clazz.registerHybridMethod("canScheduleExactAlarms", &HybridPermissionsNativeSpecSwift::canScheduleExactAlarms);
+      clazz.registerHybridMethod("canUseFullScreenIntent", &HybridPermissionsNativeSpecSwift::canUseFullScreenIntent);
       clazz.registerHybridMethod("shouldShowRequestRationale", &HybridPermissionsNativeSpecSwift::shouldShowRequestRationale);
       clazz.registerHybridConstructor(&HybridPermissionsNativeSpecSwift::constructor);
     });

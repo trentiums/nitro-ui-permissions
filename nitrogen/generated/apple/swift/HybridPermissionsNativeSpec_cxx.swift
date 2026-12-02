@@ -199,6 +199,66 @@ public final class HybridPermissionsNativeSpec_cxx {
     }
   }
 
+  public final func checkLocationAccuracy(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.checkLocationAccuracy()
+      __outResult.initializeMemory(as: margelo.nitro.permissions.swift_bridge.Promise_swift__String.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func requestLocationAccuracy(purposeKey: String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.requestLocationAccuracy(purposeKey: purposeKey)
+      __outResult.initializeMemory(as: margelo.nitro.permissions.swift_bridge.Promise_swift__String.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func openPhotoPicker(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.openPhotoPicker()
+      __outResult.initializeMemory(as: margelo.nitro.permissions.swift_bridge.Promise_void.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func openContactPicker(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.openContactPicker()
+      __outResult.initializeMemory(as: margelo.nitro.permissions.swift_bridge.Promise_void.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func canScheduleExactAlarms(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.canScheduleExactAlarms()
+      __outResult.initializeMemory(as: margelo.nitro.permissions.swift_bridge.Promise_bool.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func canUseFullScreenIntent(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.canUseFullScreenIntent()
+      __outResult.initializeMemory(as: margelo.nitro.permissions.swift_bridge.Promise_bool.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public final func shouldShowRequestRationale(permission: String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.shouldShowRequestRationale(permission: permission)

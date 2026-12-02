@@ -35,6 +35,14 @@ func userHeaderSearchPaths(relativeTo targetPath: String) -> [CXXSetting] {
   }
 }
 
+// iOS permissions are opt-in so apps only link the Apple APIs they declare usage strings for.
+// `nitro-ui-permissions` (bin/setup.js) rewrites the next line from ios/nitro-ui-permissions.json.
+// It must stay in this file: SwiftPM caches manifests and ignores changes to other files.
+let configuredPermissions: [String]? = nil
+let defaultPermissions = ["Camera", "LocationWhenInUse", "Microphone", "PhotoLibrary"]
+let permissionSettings: [SwiftSetting] = (configuredPermissions ?? defaultPermissions)
+  .map { .define("PERMISSION_\($0)") }
+
 // Bare-host integration. Nitrogen generates the bindings; this manifest owns the targets.
 let package = Package(
   name: name,
@@ -68,7 +76,7 @@ let package = Package(
       exclude: excludes(in: ".", keeping: swiftSources),
       sources: swiftSources,
       cxxSettings: cxxSettings,
-      swiftSettings: [
+      swiftSettings: permissionSettings + [
         // UIKit implementations run synchronously on the host's main thread.
         .swiftLanguageMode(.v5),
         .unsafeFlags(["-strict-concurrency=minimal"]),

@@ -1,5 +1,6 @@
 package com.margelo.nitro.permissions
 
+import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -32,7 +33,10 @@ class HybridPermissionsNative : HybridPermissionsNativeSpec() {
 
     // Permissions not listed here exist on every supported API level (26+).
     private val minimumApi = mapOf(
+      "android.permission.ACCEPT_HANDOVER" to 28,
       "android.permission.ACCESS_MEDIA_LOCATION" to 29,
+      "android.permission.BODY_SENSORS_BACKGROUND" to 33,
+      "android.permission.UWB_RANGING" to 31,
       "android.permission.ACTIVITY_RECOGNITION" to 29,
       "android.permission.ACCESS_BACKGROUND_LOCATION" to 29,
       "android.permission.BLUETOOTH_ADVERTISE" to 31,
@@ -163,6 +167,28 @@ class HybridPermissionsNative : HybridPermissionsNativeSpec() {
     context.startActivity(intent)
     promise.resolve(Unit)
   }
+
+  override fun canScheduleExactAlarms(): Promise<Boolean> = promise { promise ->
+    promise.resolve(
+      Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+        (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
+    )
+  }
+
+  override fun canUseFullScreenIntent(): Promise<Boolean> = promise { promise ->
+    promise.resolve(
+      Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ||
+        (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).canUseFullScreenIntent()
+    )
+  }
+
+  private fun <T> iosOnly(version: Int): Promise<T> =
+    promise { it.reject(UnsupportedOperationException("Only supported by iOS $version and above")) }
+
+  override fun checkLocationAccuracy(): Promise<String> = iosOnly(14)
+  override fun requestLocationAccuracy(purposeKey: String): Promise<String> = iosOnly(14)
+  override fun openPhotoPicker(): Promise<Unit> = iosOnly(14)
+  override fun openContactPicker(): Promise<Unit> = iosOnly(18)
 
   override fun shouldShowRequestRationale(permission: String): Promise<Boolean> = promise { promise ->
     main.post {

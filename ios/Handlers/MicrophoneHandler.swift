@@ -1,4 +1,5 @@
 // Ported from react-native-permissions ios/Microphone/RNPermissionHandlerMicrophone.mm (MIT). See UPSTREAM.md.
+#if PERMISSION_Microphone
 import AVFoundation
 
 struct MicrophoneHandler: PermissionHandler {
@@ -44,3 +45,4 @@ struct MicrophoneHandler: PermissionHandler {
     }
   }
 }
+#endif

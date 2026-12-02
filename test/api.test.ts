@@ -13,6 +13,12 @@ const fake = {
   requestNotifications: async (o: string[]) => (calls.push(['requestNotifications', o]), { status: 'granted', settings: {} }),
   openSettings: async (t: string) => void calls.push(['openSettings', t]),
   shouldShowRequestRationale: async () => rationaleNeeded,
+  checkLocationAccuracy: async () => 'reduced',
+  requestLocationAccuracy: async (k: string) => (calls.push(['requestLocationAccuracy', k]), 'full'),
+  openPhotoPicker: async () => void calls.push(['openPhotoPicker']),
+  openContactPicker: async () => void calls.push(['openContactPicker']),
+  canScheduleExactAlarms: async () => true,
+  canUseFullScreenIntent: async () => false,
 }
 
 mock.module('../src/Permissions.nitro', () => ({ PermissionsNative: class { constructor() { return fake } } }))
@@ -64,9 +70,17 @@ describe('methods', () => {
     await api.requestNotifications()
     expect(calls[0]).toEqual(['requestNotifications', []])
   })
-  test('unsupported methods reject honestly', async () => {
-    await expect(api.openPhotoPicker()).rejects.toThrow('not supported')
-    await expect(api.checkLocationAccuracy()).rejects.toThrow('not supported')
+  test('location accuracy forwards the purpose key', async () => {
+    expect(await api.checkLocationAccuracy()).toBe('reduced')
+    expect(await api.requestLocationAccuracy({ purposeKey: 'maps' })).toBe('full')
+    expect(calls[0]).toEqual(['requestLocationAccuracy', 'maps'])
+  })
+  test('pickers and Android checks reach native', async () => {
+    await api.openPhotoPicker()
+    await api.openContactPicker()
+    expect(calls.map(([n]) => n)).toEqual(['openPhotoPicker', 'openContactPicker'])
+    expect(await api.canScheduleExactAlarms()).toBe(true)
+    expect(await api.canUseFullScreenIntent()).toBe(false)
   })
   test('importing never calls native', () => {
     expect(calls.length).toBe(0)

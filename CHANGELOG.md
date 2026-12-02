@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+- iOS: tracking, Bluetooth, calendars, contacts, Face ID, background location, media library, motion, add-only photos, reminders, Siri, speech recognition, StoreKit.
+- Location accuracy, photo and contact pickers, `canScheduleExactAlarms`, `canUseFullScreenIntent`.
+- iOS handlers are opt-in through `ios/nitro-ui-permissions.json` and the `nitro-ui-permissions` setup command.
+- Android: added missing minimum API levels (`ACCEPT_HANDOVER`, `BODY_SENSORS_BACKGROUND`, `UWB_RANGING`).
+
 ## 0.1.0 (2026-12-02)
 - Camera, microphone, photos, foreground location, notifications on iOS and Android.
 - Android: pending requests survive Activity recreation.

@@ -64,6 +64,12 @@ namespace margelo::nitro::permissions {
     Promise<::NitroPermissions::NativeNotificationsResult> checkNotifications();
     Promise<::NitroPermissions::NativeNotificationsResult> requestNotifications(const swift::Array<swift::String>& options);
     Promise<void> openSettings(const swift::String& type);
+    Promise<swift::String> checkLocationAccuracy();
+    Promise<swift::String> requestLocationAccuracy(const swift::String& purposeKey);
+    Promise<void> openPhotoPicker();
+    Promise<void> openContactPicker();
+    Promise<bool> canScheduleExactAlarms();
+    Promise<bool> canUseFullScreenIntent();
     Promise<bool> shouldShowRequestRationale(const swift::String& permission);
     // Constructor
     static ::NitroPermissions::HybridPermissionsNativeSpec_cxx constructor();

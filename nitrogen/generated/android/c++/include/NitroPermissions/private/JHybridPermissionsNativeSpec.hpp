@@ -84,6 +84,12 @@ namespace margelo::nitro::permissions {
     jni::local_ref<JTypedPromise<jni::local_ref<JNativeNotificationsResult>>> checkNotifications();
     jni::local_ref<JTypedPromise<jni::local_ref<JNativeNotificationsResult>>> requestNotifications(const jni::local_ref<jni::JArrayClass<jni::JString>>& options);
     jni::local_ref<JTypedPromise<void>> openSettings(const jni::local_ref<jni::JString>& type);
+    jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> checkLocationAccuracy();
+    jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> requestLocationAccuracy(const jni::local_ref<jni::JString>& purposeKey);
+    jni::local_ref<JTypedPromise<void>> openPhotoPicker();
+    jni::local_ref<JTypedPromise<void>> openContactPicker();
+    jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> canScheduleExactAlarms();
+    jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> canUseFullScreenIntent();
     jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> shouldShowRequestRationale(const jni::local_ref<jni::JString>& permission);
 
   public:

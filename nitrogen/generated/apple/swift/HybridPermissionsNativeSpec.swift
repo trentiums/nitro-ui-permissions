@@ -23,6 +23,12 @@ public protocol HybridPermissionsNativeSpec_protocol: HybridPermissionsNativeSpe
   func checkNotifications() throws -> any Promise<NativeNotificationsResult>
   func requestNotifications(options: [String]) throws -> any Promise<NativeNotificationsResult>
   func openSettings(type: String) throws -> any Promise<Void>
+  func checkLocationAccuracy() throws -> any Promise<String>
+  func requestLocationAccuracy(purposeKey: String) throws -> any Promise<String>
+  func openPhotoPicker() throws -> any Promise<Void>
+  func openContactPicker() throws -> any Promise<Void>
+  func canScheduleExactAlarms() throws -> any Promise<Bool>
+  func canUseFullScreenIntent() throws -> any Promise<Bool>
   func shouldShowRequestRationale(permission: String) throws -> any Promise<Bool>
 
   // Static Properties

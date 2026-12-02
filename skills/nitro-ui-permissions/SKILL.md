@@ -14,7 +14,7 @@ bun add nitro-ui-permissions
 bun run nitro-ui prepare
 ```
 
-Use 0.1.0 or later; the `0.0.x` releases are empty placeholders.
+Opt-in permissions and the functions below need 0.2.0 or later; use 0.1.0+ at minimum; the `0.0.x` releases are empty placeholders.
 
 Rebuild the native app afterwards.
 
@@ -22,13 +22,31 @@ Rebuild the native app afterwards.
 
 Add only what the app requests, and tell the user what you added. Write usage strings that state the real reason.
 
-| Need | iOS `Info.plist` | Android `uses-permission` (`android.permission.*`) |
+**iOS handlers are opt-in.** Default: `Camera`, `Microphone`, `PhotoLibrary`, `LocationWhenInUse` (notifications always work). For anything else, list exactly what is used in `ios/nitro-ui-permissions.json`, then run `bun run nitro-ui-permissions && bun run nitro-ui prepare` from the app folder and rebuild. Rerun after reinstalling dependencies. A permission that is not listed returns `unavailable`.
+
+| Name in the list | Constant | `Info.plist` key |
 | --- | --- | --- |
-| Camera | `NSCameraUsageDescription` | `CAMERA` |
-| Microphone | `NSMicrophoneUsageDescription` | `RECORD_AUDIO` |
-| Photos | `NSPhotoLibraryUsageDescription` | `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO`, plus `READ_MEDIA_VISUAL_USER_SELECTED` |
-| Location (foreground) | `NSLocationWhenInUseUsageDescription` | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` |
-| Notifications | none | `POST_NOTIFICATIONS` |
+| `AppTrackingTransparency` | `APP_TRACKING_TRANSPARENCY` | NSUserTrackingUsageDescription |
+| `Bluetooth` | `BLUETOOTH` | NSBluetoothAlwaysUsageDescription |
+| `Calendars` | `CALENDARS` | NSCalendarsFullAccessUsageDescription |
+| `CalendarsWriteOnly` | `CALENDARS_WRITE_ONLY` | NSCalendarsWriteOnlyAccessUsageDescription |
+| `Camera` | `CAMERA` | NSCameraUsageDescription |
+| `Contacts` | `CONTACTS` | NSContactsUsageDescription |
+| `FaceID` | `FACE_ID` | NSFaceIDUsageDescription |
+| `LocationAccuracy` | `(location accuracy functions)` | NSLocationTemporaryUsageDescriptionDictionary |
+| `LocationAlways` | `LOCATION_ALWAYS` | NSLocationAlwaysAndWhenInUseUsageDescription and NSLocationWhenInUseUsageDescription |
+| `LocationWhenInUse` | `LOCATION_WHEN_IN_USE` | NSLocationWhenInUseUsageDescription |
+| `MediaLibrary` | `MEDIA_LIBRARY` | NSAppleMusicUsageDescription |
+| `Microphone` | `MICROPHONE` | NSMicrophoneUsageDescription |
+| `Motion` | `MOTION` | NSMotionUsageDescription |
+| `PhotoLibrary` | `PHOTO_LIBRARY` | NSPhotoLibraryUsageDescription |
+| `PhotoLibraryAddOnly` | `PHOTO_LIBRARY_ADD_ONLY` | NSPhotoLibraryAddUsageDescription |
+| `Reminders` | `REMINDERS` | NSRemindersFullAccessUsageDescription |
+| `Siri` | `SIRI` | NSSiriUsageDescription (plus the Siri entitlement) |
+| `SpeechRecognition` | `SPEECH_RECOGNITION` | NSSpeechRecognitionUsageDescription |
+| `StoreKit` | `STOREKIT` | NSAppleMusicUsageDescription |
+
+**Android:** declare each requested `android.permission.*` in `AndroidManifest.xml` (microphone is `RECORD_AUDIO`; notifications `POST_NOTIFICATIONS`; Android 14 partial photos `READ_MEDIA_VISUAL_USER_SELECTED`). Request foreground location before background location.
 
 ## API
 
@@ -47,9 +65,10 @@ const { status: push } = await requestNotifications(['alert', 'badge', 'sound'])
 await openSettings() // or openSettings('notifications')
 ```
 
-iOS constants: `CAMERA`, `MICROPHONE`, `PHOTO_LIBRARY`, `LOCATION_WHEN_IN_USE`.
-Android microphone is `RECORD_AUDIO`; location is `ACCESS_FINE_LOCATION`.
-Notifications have no `PERMISSIONS` constant for iOS; use the `*Notifications` functions on both platforms.
+Android microphone is `RECORD_AUDIO`; precise location is `ACCESS_FINE_LOCATION`.
+Notifications use the `*Notifications` functions on both platforms.
+
+iOS only: `checkLocationAccuracy()`, `requestLocationAccuracy({ purposeKey })`, `openPhotoPicker()`, `openContactPicker()` (iOS 18+). Android only: `canScheduleExactAlarms()`, `canUseFullScreenIntent()`. Calling one on the other platform rejects, so guard with `Platform.OS`.
 
 ## Rules
 
@@ -61,9 +80,9 @@ Notifications have no `PERMISSIONS` constant for iOS; use the `*Notifications` f
 6. `rationale` is `() => Promise<boolean>`, not an object. It is only called on Android when the OS recommends explaining.
 7. Errors: `E_MISSING_USAGE_DESCRIPTION` (add the Info.plist key), `E_INVALID_ACTIVITY` (no Android Activity attached).
 
-## Not implemented
+## Maturity
 
-`checkLocationAccuracy`, `requestLocationAccuracy` and `openPhotoPicker` reject. Contacts, calendars, reminders, Bluetooth, motion, speech, Face ID, tracking, background location, storage, phone/SMS and exact alarms are not ported. Do not write code that assumes they work; tell the user.
+Permissions and functions beyond camera, microphone, photos, foreground location and notifications are build-tested only. Tell the user to test them.
 
 ## Verify
 

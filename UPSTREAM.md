@@ -20,4 +20,4 @@ The upstream MIT notice is reproduced in `LICENSE` alongside this project's own.
 | Public JS API | `src/index.ts` | Same signatures, rewritten over Nitro |
 | `RNPermissionsModuleImpl.kt` | `android/.../HybridPermissionsNative.kt` | Ported (React bridge removed) |
 | `RNPermissions.mm`, `RNPermissionHandler` contract | `ios/HybridPermissionsNative.swift`, `ios/PermissionHandler.swift` | Ported Obj-C to Swift |
-| Camera, Microphone, PhotoLibrary, LocationWhenInUse, Notifications handlers | `ios/Handlers/*.swift` | Ported Obj-C to Swift |
+| All iOS permission handlers, location accuracy, photo picker | `ios/Handlers/*.swift` | Ported Obj-C to Swift |

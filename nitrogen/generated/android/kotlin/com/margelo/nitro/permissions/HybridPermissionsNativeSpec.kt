@@ -61,6 +61,30 @@ abstract class HybridPermissionsNativeSpec: HybridObject() {
 
   @DoNotStrip
   @Keep
+  abstract fun checkLocationAccuracy(): Promise<String>
+
+  @DoNotStrip
+  @Keep
+  abstract fun requestLocationAccuracy(purposeKey: String): Promise<String>
+
+  @DoNotStrip
+  @Keep
+  abstract fun openPhotoPicker(): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
+  abstract fun openContactPicker(): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
+  abstract fun canScheduleExactAlarms(): Promise<Boolean>
+
+  @DoNotStrip
+  @Keep
+  abstract fun canUseFullScreenIntent(): Promise<Boolean>
+
+  @DoNotStrip
+  @Keep
   abstract fun shouldShowRequestRationale(permission: String): Promise<Boolean>
 
   // Default implementation of `HybridObject.toString()`

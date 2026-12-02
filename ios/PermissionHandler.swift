@@ -30,16 +30,66 @@ protocol PermissionHandler: Sendable {
   static var usageDescriptionKeys: [String] { get }
   func currentStatus() async -> IOSStatus
   /// Shows the system prompt (if possible) and returns the resulting status.
-  func request() async -> IOSStatus
+  func request() async throws -> IOSStatus
 }
 
 enum PermissionHandlers {
   static func handler(for permission: String) -> (any PermissionHandler)? {
     switch permission {
-    case "ios.permission.CAMERA": return CameraHandler()
-    case "ios.permission.MICROPHONE": return MicrophoneHandler()
-    case "ios.permission.PHOTO_LIBRARY": return PhotoLibraryHandler()
-    case "ios.permission.LOCATION_WHEN_IN_USE": return LocationWhenInUseHandler()
+    #if PERMISSION_AppTrackingTransparency
+      case "ios.permission.APP_TRACKING_TRANSPARENCY": return AppTrackingTransparencyHandler()
+    #endif
+    #if PERMISSION_Bluetooth
+      case "ios.permission.BLUETOOTH": return BluetoothHandler()
+    #endif
+    #if PERMISSION_Calendars
+      case "ios.permission.CALENDARS": return CalendarsHandler()
+    #endif
+    #if PERMISSION_CalendarsWriteOnly
+      case "ios.permission.CALENDARS_WRITE_ONLY": return CalendarsWriteOnlyHandler()
+    #endif
+    #if PERMISSION_Camera
+      case "ios.permission.CAMERA": return CameraHandler()
+    #endif
+    #if PERMISSION_Contacts
+      case "ios.permission.CONTACTS": return ContactsHandler()
+    #endif
+    #if PERMISSION_FaceID
+      case "ios.permission.FACE_ID": return FaceIDHandler()
+    #endif
+    #if PERMISSION_LocationAlways
+      case "ios.permission.LOCATION_ALWAYS": return LocationAlwaysHandler()
+    #endif
+    #if PERMISSION_LocationWhenInUse
+      case "ios.permission.LOCATION_WHEN_IN_USE": return LocationWhenInUseHandler()
+    #endif
+    #if PERMISSION_MediaLibrary
+      case "ios.permission.MEDIA_LIBRARY": return MediaLibraryHandler()
+    #endif
+    #if PERMISSION_Microphone
+      case "ios.permission.MICROPHONE": return MicrophoneHandler()
+    #endif
+    #if PERMISSION_Motion
+      case "ios.permission.MOTION": return MotionHandler()
+    #endif
+    #if PERMISSION_PhotoLibrary
+      case "ios.permission.PHOTO_LIBRARY": return PhotoLibraryHandler()
+    #endif
+    #if PERMISSION_PhotoLibraryAddOnly
+      case "ios.permission.PHOTO_LIBRARY_ADD_ONLY": return PhotoLibraryAddOnlyHandler()
+    #endif
+    #if PERMISSION_Reminders
+      case "ios.permission.REMINDERS": return RemindersHandler()
+    #endif
+    #if PERMISSION_Siri
+      case "ios.permission.SIRI": return SiriHandler()
+    #endif
+    #if PERMISSION_SpeechRecognition
+      case "ios.permission.SPEECH_RECOGNITION": return SpeechRecognitionHandler()
+    #endif
+    #if PERMISSION_StoreKit
+      case "ios.permission.STOREKIT": return StoreKitHandler()
+    #endif
     default: return nil
     }
   }

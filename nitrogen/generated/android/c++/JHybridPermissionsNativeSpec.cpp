@@ -39,6 +39,12 @@ namespace margelo::nitro::permissions {
       clazz.registerHybridMethod("checkNotifications", &JHybridPermissionsNativeSpec::checkNotifications);
       clazz.registerHybridMethod("requestNotifications", &JHybridPermissionsNativeSpec::requestNotifications);
       clazz.registerHybridMethod("openSettings", &JHybridPermissionsNativeSpec::openSettings);
+      clazz.registerHybridMethod("checkLocationAccuracy", &JHybridPermissionsNativeSpec::checkLocationAccuracy);
+      clazz.registerHybridMethod("requestLocationAccuracy", &JHybridPermissionsNativeSpec::requestLocationAccuracy);
+      clazz.registerHybridMethod("openPhotoPicker", &JHybridPermissionsNativeSpec::openPhotoPicker);
+      clazz.registerHybridMethod("openContactPicker", &JHybridPermissionsNativeSpec::openContactPicker);
+      clazz.registerHybridMethod("canScheduleExactAlarms", &JHybridPermissionsNativeSpec::canScheduleExactAlarms);
+      clazz.registerHybridMethod("canUseFullScreenIntent", &JHybridPermissionsNativeSpec::canUseFullScreenIntent);
       clazz.registerHybridMethod("shouldShowRequestRationale", &JHybridPermissionsNativeSpec::shouldShowRequestRationale);
       clazz.registerHybridConstructor(&JHybridPermissionsNativeSpec::constructor);
     });
@@ -115,6 +121,36 @@ namespace margelo::nitro::permissions {
   jni::local_ref<JTypedPromise<void>> JHybridPermissionsNativeSpec::openSettings(const jni::local_ref<jni::JString>& type) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<jni::JString> /* type */)>("openSettings");
     auto __result = __method(_javaPart, CxxPart::getClass(), type);
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> JHybridPermissionsNativeSpec::checkLocationAccuracy() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>>()>("checkLocationAccuracy");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> JHybridPermissionsNativeSpec::requestLocationAccuracy(const jni::local_ref<jni::JString>& purposeKey) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>>(jni::alias_ref<jni::JString> /* purposeKey */)>("requestLocationAccuracy");
+    auto __result = __method(_javaPart, CxxPart::getClass(), purposeKey);
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<void>> JHybridPermissionsNativeSpec::openPhotoPicker() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>()>("openPhotoPicker");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<void>> JHybridPermissionsNativeSpec::openContactPicker() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>()>("openContactPicker");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> JHybridPermissionsNativeSpec::canScheduleExactAlarms() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>>()>("canScheduleExactAlarms");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> JHybridPermissionsNativeSpec::canUseFullScreenIntent() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>>()>("canUseFullScreenIntent");
+    auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
   }
   jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> JHybridPermissionsNativeSpec::shouldShowRequestRationale(const jni::local_ref<jni::JString>& permission) {

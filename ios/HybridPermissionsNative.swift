@@ -17,7 +17,7 @@ final class HybridPermissionsNative: HybridPermissionsNativeSpec {
     let current = await handler.currentStatus()
     // Only an undetermined permission can show a prompt; everything else is final.
     guard current == .notDetermined else { return current.string }
-    return await handler.request().string
+    return try await handler.request().string
   }
 
   func check(permission: String) throws -> any Promise<String> {
@@ -77,6 +77,60 @@ final class HybridPermissionsNative: HybridPermissionsNativeSpec {
       }
       await MainActor.run { UIApplication.shared.open(url, options: [:], completionHandler: nil) }
     }
+  }
+
+  func checkLocationAccuracy() throws -> any Promise<String> {
+    return .async {
+      #if PERMISSION_LocationAccuracy
+        return try await LocationAccuracy.check()
+      #else
+        throw Self.notSetUp("LocationAccuracy")
+      #endif
+    }
+  }
+
+  func requestLocationAccuracy(purposeKey: String) throws -> any Promise<String> {
+    return .async {
+      #if PERMISSION_LocationAccuracy
+        return try await RequestQueue.shared.run { try await LocationAccuracy.request(purposeKey: purposeKey) }
+      #else
+        throw Self.notSetUp("LocationAccuracy")
+      #endif
+    }
+  }
+
+  func openPhotoPicker() throws -> any Promise<Void> {
+    return .async {
+      #if PERMISSION_PhotoLibrary
+        try await PhotoPicker.open()
+      #else
+        throw Self.notSetUp("PhotoLibrary")
+      #endif
+    }
+  }
+
+  func openContactPicker() throws -> any Promise<Void> {
+    return .async {
+      #if PERMISSION_Contacts
+        try await ContactPicker.open()
+      #else
+        throw Self.notSetUp("Contacts")
+      #endif
+    }
+  }
+
+  func canScheduleExactAlarms() throws -> any Promise<Bool> {
+    return .async { throw PermissionsError(code: "E_UNSUPPORTED", message: "Only supported by Android 12 and above") }
+  }
+
+  func canUseFullScreenIntent() throws -> any Promise<Bool> {
+    return .async { throw PermissionsError(code: "E_UNSUPPORTED", message: "Only supported by Android 14 and above") }
+  }
+
+  private static func notSetUp(_ name: String) -> PermissionsError {
+    PermissionsError(
+      code: "E_HANDLER_NOT_SET_UP",
+      message: "Add \"\(name)\" to ios/nitro-ui-permissions.json, run `nitro-ui-permissions`, then `nitro-ui prepare`, and rebuild.")
   }
 
   func shouldShowRequestRationale(permission: String) throws -> any Promise<Bool> {

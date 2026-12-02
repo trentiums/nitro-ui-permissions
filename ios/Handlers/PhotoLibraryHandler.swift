@@ -1,4 +1,5 @@
 // Ported from react-native-permissions ios/PhotoLibrary/RNPermissionHandlerPhotoLibrary.mm (MIT). See UPSTREAM.md.
+#if PERMISSION_PhotoLibrary
 import Photos
 
 struct PhotoLibraryHandler: PermissionHandler {
@@ -20,3 +21,4 @@ struct PhotoLibraryHandler: PermissionHandler {
     return await currentStatus()
   }
 }
+#endif
